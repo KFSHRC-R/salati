@@ -42,11 +42,22 @@ export const timing = () => (tm ||= fetch('data/timing-maher.json').then(r => {
 }).then(j => (tmv = j.ms)).catch(e => { tm = null; throw e; }));
 export const timingNow = () => tmv;   // iPhone only starts sound straight from a tap, so play() can't wait for timing()
 const fname = (r, s, a) => SURA_FILE[r] ? `${pad(s)}.mp3` : `${pad(s)}${pad(a)}.mp3`;
-const remote = (r, s, a) => SURA_FILE[r] ? SURA_FILE[r](s) : `https://everyayah.com/data/${r}/${pad(s)}${pad(a)}.mp3`;
-export const url = (r, s, a, sn = s) => isDown(r, sn) ? localSrc(r, fname(r, s, a)) : remote(r, s, a);
+// Verse files on everyayah that are cut short, hold the wrong verse, or repeat a neighbour (found by a whisper audit, Dec 2026).
+// Fixed copies come from the same reciter: his other everyayah set, or cut from his mp3quran recording (audio/fix).
+const EA = 'https://everyayah.com/data/';
+const REPAIR = {
+  'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net': { '050009': `${EA}Ahmed_ibn_Ali_al-Ajamy_64kbps_QuranExplorer.Com/050009.mp3`, '050010': `${EA}Ahmed_ibn_Ali_al-Ajamy_64kbps_QuranExplorer.Com/050010.mp3` },
+  'Ahmed_Neana_128kbps': { '018061': 'audio/fix/neana-018061.mp3', '018062': 'audio/fix/neana-018062.mp3', '018063': 'audio/fix/neana-018063.mp3' },
+  'Fares_Abbad_64kbps': { '075040': 'audio/fix/fares-075040.mp3' },
+  'Saood_ash-Shuraym_128kbps': { '044050': 'audio/fix/shuraym-044050.mp3', '081017': 'audio/fix/shuraym-081017.mp3' },
+};
+const remote = (r, s, a) => SURA_FILE[r] ? SURA_FILE[r](s) : REPAIR[r]?.[`${pad(s)}${pad(a)}`] || `${EA}${r}/${pad(s)}${pad(a)}.mp3`;
+const bundled = (r, s, a) => { const f = REPAIR[r]?.[`${pad(s)}${pad(a)}`]; return f?.startsWith('audio/') ? f : null; };
+export const url = (r, s, a, sn = s) => bundled(r, s, a) || (isDown(r, sn) ? localSrc(r, fname(r, s, a)) : remote(r, s, a));
+// Files shipped in the app (audio/fix) are never downloaded: url() plays them from the bundle.
 export const suraFiles = (r, s, count) => SURA_FILE[r] ? [[fname(r, s), remote(r, s)]]
   : [...(s !== 1 && s !== 9 && !BASMALA_IN_V1.has(r) ? [['001001.mp3', remote(r, 1, 1)]] : []),
-     ...Array.from({ length: count }, (_, i) => [fname(r, s, i + 1), remote(r, s, i + 1)])];
+     ...Array.from({ length: count }, (_, i) => [fname(r, s, i + 1), remote(r, s, i + 1)])].filter(([, u]) => !u.startsWith('audio/'));
 const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
 const ICON_DL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_SAVED = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';

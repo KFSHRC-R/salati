@@ -38,23 +38,30 @@ function buzz(done) {
 }
 
 // ----- Voice: calls onSay(n) with how many new times the key was heard -----
-function startVoice(key, onSay, onFail) {
+// getKey is read on every result, so changing the dhikr keeps the same listening session.
+let stopping = Promise.resolve();
+function startVoice(getKey, onSay, onFail) {
   const SR = plugin('SpeechRecognition');
-  let on = true, seen = 0;
-  const heard = text => { const n = countIn(text, key); if (n > seen) { onSay(n - seen); seen = n; } };
+  let on = true, seen = 0, key = getKey(), started = false;
+  const heard = text => {
+    const k = getKey(), n = countIn(text, k);
+    if (k !== key) { key = k; seen = n; return; }   // new dhikr: don't count words said for the old one
+    if (n > seen) { onSay(n - seen); seen = n; }
+  };
   if (SR) {
-    const go = () => { seen = 0; SR.start({ language: 'ar-SA', partialResults: true, popup: false, maxResults: 1 }).catch(() => {}); };
+    const go = () => { seen = 0; SR.start({ language: 'ar-SA', partialResults: true, popup: false, maxResults: 1 }).catch(() => { if (on && !started) { on = false; onFail(); } }); };   // first start failing = no voice counting
     (async () => {
       try {
+        await stopping;   // a previous session must finish stopping before a new one starts
         const p = await SR.requestPermissions();
         if (p.speechRecognition !== 'granted' || !(await SR.available()).available) throw 0;
         await SR.removeAllListeners();
-        SR.addListener('partialResults', d => on && heard(d.matches?.[0] || ''));
-        SR.addListener('listeningState', d => { if (on && d.status === 'stopped') setTimeout(() => on && go(), 250); }); // keeps listening after a pause
+        SR.addListener('partialResults', d => { started = true; if (on) heard(d.matches?.[0] || ''); });
+        SR.addListener('listeningState', d => { if (d.status === 'started') started = true; if (on && d.status === 'stopped') setTimeout(() => on && go(), 250); }); // keeps listening after a pause
         go();
       } catch { on = false; onFail(); }
     })();
-    return () => { on = false; SR.stop().catch(() => {}); SR.removeAllListeners().catch(() => {}); };
+    return () => { on = false; stopping = SR.stop().catch(() => {}).then(() => SR.removeAllListeners()).catch(() => {}); };
   }
   const W = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!W) { onFail(); return () => {}; }
@@ -70,7 +77,7 @@ function startVoice(key, onSay, onFail) {
 export function renderTasbih(el) {
   const T = S.tasbih;
   T.mode ||= 'guided'; T.free ||= 0; T.phrase = Math.min(T.phrase || 0, DHIKR.length - 1);
-  let stopVoice = null;
+  let stopVoice = null, addNow = () => {};
   const guided = () => T.mode === 'guided';
   const target = () => (guided() ? DHIKR[T.phrase][1] : 0);
   const count = () => (guided() ? T.count : T.free);
@@ -120,13 +127,15 @@ export function renderTasbih(el) {
       bead.classList.remove('pulse'); void bead.offsetWidth; bead.classList.add('pulse');
     };
     bead.onclick = () => add();
+    addNow = add;
     const voiceOff = () => { stopVoice?.(); stopVoice = null; micBtn.setAttribute('aria-pressed', 'false'); note.textContent = ''; };
     micBtn.onclick = () => {
       if (stopVoice) return voiceOff();
       micBtn.setAttribute('aria-pressed', 'true'); note.textContent = t('voiceListening');
-      stopVoice = startVoice(guided() ? DHIKR[T.phrase][4] : FREE_KEY, add, () => { voiceOff(); note.textContent = t('voiceUnavailable'); });
+      stopVoice = startVoice(() => (guided() ? DHIKR[T.phrase][4] : FREE_KEY), n => addNow(n), () => { stopVoice = null; el.querySelector('#mic')?.setAttribute('aria-pressed', 'false'); const nt = el.querySelector('#micnote'); if (nt) nt.textContent = t('voiceUnavailable'); });
     };
-    const redraw = () => { voiceOff(); draw(); };
+    if (stopVoice) { micBtn.setAttribute('aria-pressed', 'true'); note.textContent = t('voiceListening'); }   // voice stays on across redraws
+    const redraw = draw;
     el.querySelector('#reset').onclick = () => { if (guided()) { T.count = 0; T.laps = 0; } else T.free = 0; save(); redraw(); };
     el.querySelector('#next')?.addEventListener('click', () => { T.phrase = (T.phrase + 1) % DHIKR.length; T.count = 0; T.laps = 0; save(); redraw(); });
     el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { T.mode = b.dataset.m; save(); redraw(); });

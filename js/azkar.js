@@ -47,8 +47,12 @@ function playDhikr(btn, root) {
   if (zBtn === btn) return stopAzkarAudio();
   stopAzkarAudio();
   zAudio ||= new Audio();
-  zAudio.src = zUrl(btn.dataset.audio); zBtn = btn; setZBtn(btn, true);
-  zAudio.onended = () => stopAzkarAudio();
+  // A whole sura (split out of a Hisn entry) plays from the bundled Alafasy verse files: basmala, then each verse.
+  const s = +btn.dataset.sura, n = { 112: 4, 113: 5, 114: 6 }[s];
+  const files = s ? ['audio/ruqya/001001.mp3', ...Array.from({ length: n }, (_, i) => `audio/ruqya/${s}${String(i + 1).padStart(3, '0')}.mp3`)] : [zUrl(btn.dataset.audio)];
+  let k = 0;
+  zAudio.src = files[0]; zBtn = btn; setZBtn(btn, true);
+  zAudio.onended = () => { if (++k < files.length && zBtn === btn) { zAudio.src = files[k]; zAudio.play().catch(() => {}); } else stopAzkarAudio(); };
   zAudio.onerror = () => { stopAzkarAudio(); const toast = root.querySelector('#toast'); if (toast) { toast.textContent = t('needInternetAudio'); toast.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => toast.classList.remove('show'), 2400); } };
   zAudio.play().catch(e => { if (e.name !== 'AbortError') zAudio.onerror(); });
 }
@@ -57,7 +61,7 @@ function counterCards(items, onAllDone) {
   return {
     html: items.map((it, i) => `<article class="dhikr" data-i="${i}" data-left="${it.repeat}" tabindex="0" role="button" aria-label="${esc(t('tapToCount'))}">
       <p class="dtext" lang="ar" dir="rtl">${esc(it.text)}</p>
-      <footer><span class="count"><b>${num(it.repeat)}</b> ${esc(it.repeat === 1 ? t('once') : t('times'))}</span><span class="tick" aria-hidden="true">✓</span>${it.audio ? `<button class="dplay" data-audio="${it.audio}" aria-label="${esc(t('listen'))}">${ICON_PLAY}</button>` : ''}</footer>
+      <footer><span class="count"><b>${num(it.repeat)}</b> ${esc(it.repeat === 1 ? t('once') : t('times'))}</span><span class="tick" aria-hidden="true">✓</span>${it.audio || it.sura ? `<button class="dplay" ${it.sura ? `data-sura="${it.sura}"` : `data-audio="${it.audio}"`} aria-label="${esc(t('listen'))}">${ICON_PLAY}</button>` : ''}</footer>
     </article>`).join(''),
     wire(root) {
       const prog = root.querySelector('#prog');
