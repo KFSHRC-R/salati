@@ -1,5 +1,5 @@
 // Qibla, tasbih, daily worship goals, calendar, nearby mosques, "more" menu.
-import { S, save, t, esc, num, isAr, h, haptic, todayKey, platform, here } from './state.js';
+import { S, save, t, esc, num, isAr, h, haptic, todayKey, platform, here , placeName } from './state.js';
 import { KAABA, hijri, prayerName } from './prayer.js';
 import { declination } from './wmm.js';
 
@@ -22,7 +22,7 @@ const qTabs = tab => `<div class="seg rise" role="tablist">${['compass', 'map'].
 // Qibla always uses the phone's live position; until it arrives (or if it fails) it uses the saved location.
 let qpos = null, qtried = false;
 const qpoint = () => qpos || S.loc;
-const qwhere = () => `<p class="muted small center" id="qwhere">${esc(qpos ? t('qiblaHere') : qtried ? `${t('qiblaSaved')} ${S.loc.mode === 'kfsh' ? t('kfshRiyadh') : t('myLocation')}` : t('locatingQibla'))}</p>`;
+const qwhere = () => `<p class="muted small center" id="qwhere">${esc(qpos ? t('qiblaHere') : qtried ? `${t('qiblaSaved')} ${placeName()}` : t('locatingQibla'))}</p>`;
 function refreshHere(el) {
   here().then(p => {
     const moved = p && (!qpos || Math.hypot(p.lat - qpos.lat, p.lng - qpos.lng) > 0.002);

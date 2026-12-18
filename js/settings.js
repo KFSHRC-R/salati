@@ -1,7 +1,7 @@
 // Settings and About.
-import { S, save, t, esc, num, isAr, h, native, platform, BACKGROUNDS, SOUNDS } from './state.js';
+import { S, save, t, esc, num, isAr, h, native, platform, BACKGROUNDS, SOUNDS, CITIES, REMINDERS, placeName } from './state.js';
 import { reschedule, notifStatus, askNotif, testNotif, exactAlarmStatus, openExactAlarmSettings } from './notify.js';
-import { applyLook, locate, useKfsh } from './app.js';
+import { applyLook, locate, useKfsh, useCity } from './app.js';
 import { prayerName } from './prayer.js';
 import { RECITERS } from './recite.js';
 import { canDownload, anyDown, removeReciter } from './offline.js';
@@ -32,25 +32,30 @@ export async function renderSettings(el) {
 
     <h2 class="sec-title">${esc(t('location'))}</h2>
     <section class="card pad set">
-      <p><b>${esc(S.loc.mode === 'gps' ? t('myLocation') : t('kfshRiyadh'))}</b> <span class="muted small" dir="ltr">${S.loc.lat.toFixed(4)}, ${S.loc.lng.toFixed(4)}</span></p>
+      <p><b>${esc(placeName())}</b> <span class="muted small" dir="ltr">${S.loc.lat.toFixed(4)}, ${S.loc.lng.toFixed(4)}</span></p>
+      <button class="btn wide" id="gps">${esc(t('useGps'))}</button>
+      ${S.locAuto ? `<p class="muted small">${esc(t('autoLoc'))}</p>` : ''}
+      <div class="set-row"><span>${esc(t('orCity'))}</span>
+        <select id="city" aria-label="${esc(t('orCity'))}"><option value="" ${S.locAuto ? 'selected' : ''}>—</option><option value="kfsh" ${!S.locAuto && S.loc.mode === 'kfsh' ? 'selected' : ''}>${esc(t('kfshRiyadh'))}</option>${CITIES.map(c => `<option value="${c[0]}" ${!S.locAuto && S.loc.city === c[0] ? 'selected' : ''}>${esc(isAr() ? c[1] : c[2])}</option>`).join('')}</select></div>
       <p class="muted small">${esc(t('method'))}</p>
-      <div class="btn-row"><button class="btn" id="gps">${esc(t('useGps'))}</button><button class="btn ghost" id="kfsh">${esc(t('useKfsh'))}</button></div>
       <p class="muted small" id="locMsg" role="status"></p>
     </section>
 
     <h2 class="sec-title">${esc(t('notifications'))}</h2>
     <section class="card pad set">
+      <p class="muted small">${esc(t('manageNote'))}</p>
       ${st === 'granted' ? `<p class="ok">✓ ${esc(t('notifOn'))}</p>` : st === 'denied' ? `<p class="warn">${esc(t('notifBlocked'))}</p>` : `<button class="btn wide" id="ask">${esc(t('enableNotif'))}</button>`}
       ${exact === 'denied' ? `<div class="set-row"><span class="small">${esc(t('exactAlarm'))}</span><button class="btn small" id="exact">${esc(t('allow'))}</button></div>` : ''}
+      <h3 class="set-sub">${esc(t('adhanAlerts'))}</h3>
       <div class="toggles">${['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(k => `<label class="toggle"><span>${esc(prayerName(k, new Date(2024, 0, 1)))}</span><input type="checkbox" data-n="${k}" ${S.notify[k] ? 'checked' : ''}><i aria-hidden="true"></i></label>`).join('')}</div>
       <div class="set-block"><span>${esc(t('adhanSound'))}</span>
         <div class="sound-row"><select id="sound" aria-label="${esc(t('adhanSound'))}">${[...SOUNDS, 'default'].map(v => `<option value="${v}" ${S.sound === v ? 'selected' : ''}>${esc(t(v === 'default' ? 'defaultTone' : v))}</option>`).join('')}</select>
         <button class="btn ghost small" id="play" ${S.sound === 'default' ? 'disabled' : ''}>${esc(t('play'))}</button></div></div>
       <div class="set-row"><span>${esc(t('beforeAlert'))}</span>
         <select id="before">${[0, 5, 10, 15, 20, 30].map(m => `<option value="${m}" ${S.before === m ? 'selected' : ''}>${m ? `${num(m)} ${t('min')}` : t('off')}</option>`).join('')}</select></div>
-      <label class="toggle"><span class="small">${esc(t('azkarRemind'))}</span><input type="checkbox" id="azr" ${S.azkarRemind ? 'checked' : ''}><i aria-hidden="true"></i></label>
-      <label class="toggle"><span class="small">${esc(t('kahfRemind'))}</span><input type="checkbox" id="kahf" ${S.kahfRemind ? 'checked' : ''}><i aria-hidden="true"></i></label>
-      <label class="toggle"><span class="small">${esc(t('eidRemind'))}</span><input type="checkbox" id="eid" ${S.eidRemind ? 'checked' : ''}><i aria-hidden="true"></i></label>
+      <h3 class="set-sub">${esc(t('remindersTitle'))}</h3>
+      ${REMINDERS.map(k => `<label class="toggle"><span class="small">${esc(t(k))}</span><input type="checkbox" data-r="${k}" ${S[k] ? 'checked' : ''}><i aria-hidden="true"></i></label>`).join('')}
+      <button class="btn ghost wide" id="allRem">${esc(t(REMINDERS.some(k => S[k]) ? 'allOff' : 'allOn'))}</button>
       <button class="btn ghost wide" id="test">${esc(t('testNotif'))}</button>
       ${native ? '' : `<p class="muted small">${esc(t('webNotifNote'))}</p>`}
       <div class="toast" id="toast" role="status"></div>
@@ -78,16 +83,15 @@ export async function renderSettings(el) {
 
   const msg = el.querySelector('#locMsg');
   el.querySelector('#gps').onclick = async () => { msg.textContent = t('locating'); const ok = await locate(true); msg.textContent = ok ? '' : t('gpsFail'); renderSettings(el); };
-  el.querySelector('#kfsh').onclick = () => { useKfsh(); renderSettings(el); };
+  el.querySelector('#city').onchange = e => { const v = e.target.value; if (!v) return; v === 'kfsh' ? useKfsh() : useCity(v); renderSettings(el); };
 
   el.querySelector('#ask')?.addEventListener('click', async () => { await askNotif(); renderSettings(el); });
   el.querySelector('#exact')?.addEventListener('click', openExactAlarmSettings);
   el.querySelectorAll('[data-n]').forEach(c => c.onchange = () => { S.notify[c.dataset.n] = c.checked; save(); reschedule(); });
   el.querySelector('#sound').onchange = e => { S.sound = e.target.value; save(); preview?.pause(); reschedule(); renderSettings(el); };
   el.querySelector('#before').onchange = e => { S.before = +e.target.value; save(); reschedule(); };
-  el.querySelector('#azr').onchange = e => { S.azkarRemind = e.target.checked; save(); reschedule(); };
-  el.querySelector('#kahf').onchange = e => { S.kahfRemind = e.target.checked; save(); reschedule(); };
-  el.querySelector('#eid').onchange = e => { S.eidRemind = e.target.checked; save(); reschedule(); };
+  el.querySelectorAll('[data-r]').forEach(c => c.onchange = () => { S[c.dataset.r] = c.checked; save(); reschedule(); el.querySelector('#allRem').textContent = t(REMINDERS.some(k => S[k]) ? 'allOff' : 'allOn'); });
+  el.querySelector('#allRem').onclick = () => { const on = !REMINDERS.some(k => S[k]); REMINDERS.forEach(k => S[k] = on); save(); reschedule(); renderSettings(el); };
   el.querySelector('#test').onclick = async () => {
     const toast = el.querySelector('#toast');
     toast.textContent = t((await testNotif()) ? 'testSent' : 'notifBlocked');
@@ -113,7 +117,8 @@ export function renderAbout(el) {
     ['تلاوة القرآن', 'التلاوات صوتيات آية بآية من موقع everyayah.com، وتلاوة ماهر المعيقلي من mp3quran.net، تُشغَّل عبر الإنترنت عند الضغط على تشغيل، ويمكن حفظ أي سورة على الجهاز للاستماع دون إنترنت.'],
     ['صوت الأذكار', 'التسجيلات الرسمية لكتاب «حصن المسلم» من موقع hisnmuslim.com، تُشغَّل عبر الإنترنت. سور الإخلاص والفلق والناس بصوت مشاري العفاسي، محفوظة في التطبيق.'],
     ['صورة الكعبة', 'تصوير Richard Mortel، ويكيميديا كومنز، برخصة CC BY 2.0.'],
-    ['قصص الأنبياء', '«قصص الأنبياء» للحافظ ابن كثير (ت ٧٧٤هـ)، تحقيق د. مصطفى عبد الواحد، القاهرة ١٣٨٨هـ، عن المكتبة الشاملة. يقرؤها صوت الهاتف المدمج دون إنترنت.'],
+    ['قصص الأنبياء', '«قصص الأنبياء» للحافظ ابن كثير (ت ٧٧٤هـ)، تحقيق د. مصطفى عبد الواحد، القاهرة ١٣٨٨هـ، عن المكتبة الشاملة.'],
+    ['حديث اليوم', 'من «موسوعة الأحاديث النبوية المترجمة» (hadeethenc.com)، من قسم الفضائل والآداب، ولا يُختار إلا ما حكمت عليه الموسوعة بالصحة ورواه البخاري ومسلم كلاهما (متفق عليه). النص منقول كما هو.'],
     ['الهوية', 'شعار وخط 29LT Bukra حسب الدليل الإرشادي لمستشفى الملك فيصل التخصصي ومركز الأبحاث.'],
     ['الخصوصية', 'كل البيانات (الإعدادات، الموقع، التقدّم) تُحفظ على جهازك فقط ولا تُرسل لأي جهة. عند تشغيل التلاوة يُطلب الملف الصوتي من everyayah.com أو mp3quran.net دون أي بيانات شخصية.']
   ] : [
@@ -124,7 +129,8 @@ export function renderAbout(el) {
     ['Quran recitation', 'Verse-by-verse audio from everyayah.com, and Maher Al-Muaiqly from mp3quran.net, streamed when you press play. Any sura can be saved on the phone to listen offline.'],
     ['Azkar audio', 'Official Hisn al-Muslim recordings from hisnmuslim.com, streamed over the internet. Al-Ikhlas, Al-Falaq and An-Nas are recited by Mishary Alafasy and stored in the app.'],
     ['Kaaba photo', 'Photo by Richard Mortel, Wikimedia Commons, CC BY 2.0.'],
-    ["Prophets' stories", "Qisas al-Anbiya by Ibn Kathir (d. 774 AH), edited by Dr. Mustafa Abdul-Wahid, Cairo 1968, from al-Maktaba al-Shamela. Read aloud by the phone's built-in voice, offline."],
+    ["Prophets' stories", "Qisas al-Anbiya by Ibn Kathir (d. 774 AH), edited by Dr. Mustafa Abdul-Wahid, Cairo 1968, from al-Maktaba al-Shamela."],
+    ['Hadith of the day', 'From the Encyclopedia of Translated Prophetic Hadiths (hadeethenc.com), Virtues and Manners section. Only hadiths the encyclopedia grades authentic and that both al-Bukhari and Muslim narrated (agreed upon). Text copied as-is; English is the encyclopedia\'s translation of the meaning.'],
     ['Brand', 'Logo and 29LT Bukra font from the King Faisal Specialist Hospital & Research Centre brand guideline.'],
     ['Privacy', 'Everything (settings, location, progress) stays on your device. Playing a recitation fetches the audio file from everyayah.com or mp3quran.net; no personal data is sent.']
   ];

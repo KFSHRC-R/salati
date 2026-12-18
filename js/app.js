@@ -1,5 +1,5 @@
 // App shell: look (theme, background, text size, language), location, routing.
-import { S, save, t, esc, KFSH_RIYADH, BACKGROUNDS, plugin } from './state.js';
+import { S, save, t, esc, KFSH_RIYADH, CITIES, BACKGROUNDS, plugin } from './state.js';
 import { renderHome } from './prayer.js';
 import { renderQuran, renderReader } from './quran.js';
 import { renderAzkar, renderChapter, renderSick, renderRuqya } from './azkar.js';
@@ -26,7 +26,10 @@ export function applyLook() {
 }
 
 // ----- Location -----
-export function useKfsh() { S.loc = { ...KFSH_RIYADH }; save(); reschedule(); }
+const setLoc = (loc, auto) => { S.loc = loc; S.locAuto = auto; save(); reschedule(); };
+export const useKfsh = () => setLoc({ ...KFSH_RIYADH }, false);
+export function useCity(id) { const c = CITIES.find(x => x[0] === id); if (c) setLoc({ lat: c[3], lng: c[4], mode: 'city', city: id }, false); }
+// force: the user pressed "use my location". Otherwise a quiet check while locAuto is on (start and each return to the app).
 export async function locate(force = false) {
   const opts = { enableHighAccuracy: false, timeout: 12000, maximumAge: 30 * 60000 };
   // On phones use the native plugin: the web view's own geolocation asks a second time and names "localhost".
@@ -36,11 +39,10 @@ export async function locate(force = false) {
       : await new Promise((ok, fail) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(ok, fail, opts) : fail());
     const { latitude: lat, longitude: lng } = p.coords;
     const moved = !S.loc || Math.hypot(S.loc.lat - lat, S.loc.lng - lng) > 0.05 || S.loc.mode !== 'gps'; // ~5 km
-    if (moved || force) { S.loc = { lat, lng, mode: 'gps' }; save(); reschedule(); if (!force && /^#?\/?(home)?$/.test(location.hash)) route(); }   // only home shows times; redrawing the reader would stop the recitation
+    if (moved || force) { setLoc({ lat, lng, mode: 'gps' }, true); if (!force && /^#?\/?(home)?$/.test(location.hash)) route(); }   // only home shows times; redrawing the reader would stop the recitation
     return true;
   } catch {
-    if (!S.loc || force) useKfsh();
-    return false;
+    return false;   // keep the last place: the times stay right if the user has not moved
   }
 }
 
@@ -88,12 +90,9 @@ async function route() {
 applyLook();
 darkMQ.addEventListener('change', () => S.theme === 'auto' && applyLook());
 window.addEventListener('hashchange', route);
-if (!S.loc) { useKfsh(); S.loc.mode = 'kfsh'; }
+if (!S.loc) { S.loc = { ...KFSH_RIYADH }; save(); }   // until GPS answers
 route();
-if (S.loc.mode === 'gps' || !localStorage.getItem('salati-asked-gps')) {
-  localStorage.setItem('salati-asked-gps', '1');
-  locate();
-}
+if (S.locAuto) locate();
 reschedule();
-// Refill the notification queue whenever the app comes back to the front.
-document.addEventListener('visibilitychange', () => { if (!document.hidden) reschedule(); });
+// Back in front: follow the phone's location again and refill the notification queue.
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (S.locAuto) locate(); reschedule(); });

@@ -1,5 +1,5 @@
 // Prayer times (Umm al-Qura) and the home screen.
-import { S, save, t, esc, num, isAr, h, todayKey, haptic } from './state.js';
+import { S, save, t, esc, num, isAr, h, todayKey, haptic , placeName } from './state.js';
 import { reschedule, notifStatus, askNotif } from './notify.js';
 import { ummAlQura } from './times-core.js';
 import { startWhole } from './recite.js';
@@ -103,8 +103,8 @@ function arcSVG(now, nextKey) {
 export const IC = {
   sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
   moon: '<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/><path d="M16.5 4.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" class="fill"/>',
-  hands: '<path d="M4.5 20.5V11a1.5 1.5 0 0 1 3 0V7.5a1.5 1.5 0 0 1 3 0v13M19.5 20.5V11a1.5 1.5 0 0 0-3 0V7.5a1.5 1.5 0 0 0-3 0v13"/><path d="M7.5 11v3M16.5 11v3"/>',
-  book: '<path d="M4 6.5c3-1.5 5.5-1.5 8 0v13c-2.5-1.5-5-1.5-8 0zM20 6.5c-3-1.5-5.5-1.5-8 0v13c2.5-1.5 5-1.5 8 0z"/>',
+  hands: '<path d="M5.4 21.3V17.8C4 16.8 2.4 14.6 1.9 12.6C1.6 11.3 2.9 10.8 3.6 11.8L4.4 13.3V5.6A.9.9 0 0 1 6.2 5.6V9.6M6.2 9.6V4.1A.9.9 0 0 1 8 4.1V9.6M8 9.6V4.7A.9.9 0 0 1 9.8 4.7V9.8M9.8 9.8V6.4A.85.85 0 0 1 11.5 6.4V18.2C11.5 19.3 11.2 20.3 11 21.3"/><path d="M5.4 21.3V17.8C4 16.8 2.4 14.6 1.9 12.6C1.6 11.3 2.9 10.8 3.6 11.8L4.4 13.3V5.6A.9.9 0 0 1 6.2 5.6V9.6M6.2 9.6V4.1A.9.9 0 0 1 8 4.1V9.6M8 9.6V4.7A.9.9 0 0 1 9.8 4.7V9.8M9.8 9.8V6.4A.85.85 0 0 1 11.5 6.4V18.2C11.5 19.3 11.2 20.3 11 21.3" transform="matrix(-1 0 0 1 24 0)"/>',   // two raised palms, thumb and four fingers each
+  book: '<path d="M12 8.2C10 6.8 6.6 6.4 3.4 7.4V15C6.6 14 10 14.4 12 15.8C14 14.4 17.4 14 20.6 15V7.4C17.4 6.4 14 6.8 12 8.2V15.8"/><path d="M5.6 9.6C7.4 9.2 9 9.4 10.2 10M5.6 11.8C7.4 11.4 9 11.6 10.2 12.2M18.4 9.6C16.6 9.2 15 9.4 13.8 10M18.4 11.8C16.6 11.4 15 11.6 13.8 12.2"/><path d="M5.5 16.3L16.6 21.5M18.5 16.3L7.4 21.5"/><path d="M12.00 1.20 L11.60 2.33 L10.52 1.82 L11.03 2.90 L9.90 3.30 L11.03 3.70 L10.52 4.78 L11.60 4.27 L12.00 5.40 L12.40 4.27 L13.48 4.78 L12.97 3.70 L14.10 3.30 L12.97 2.90 L13.48 1.82 L12.40 2.33Z" class="fill"/>',   // open mushaf on a rehal (Quran stand) with a star
   check: '<rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8 9l1.5 1.5L12.5 7.5M8 15l1.5 1.5 3-3M14.5 9.5h2M14.5 15.5h2"/>',
   beads: '<path d="M8.90 14.17A6.2 6.2 0 1 1 16.75 12.79L12 17.2Z" stroke-width="1.1"/><circle cx="8.90" cy="14.17" r="1.3" class="fill"/><circle cx="6.38" cy="11.42" r="1.3" class="fill"/><circle cx="5.89" cy="7.72" r="1.3" class="fill"/><circle cx="7.62" cy="4.42" r="1.3" class="fill"/><circle cx="10.92" cy="2.69" r="1.3" class="fill"/><circle cx="14.62" cy="3.18" r="1.3" class="fill"/><circle cx="17.37" cy="5.70" r="1.3" class="fill"/><circle cx="18.18" cy="9.34" r="1.3" class="fill"/><circle cx="16.75" cy="12.79" r="1.3" class="fill"/><ellipse cx="12" cy="17.7" rx="1.5" ry="1.9" class="fill"/><path d="M12 19.6v1.5M10.3 23l1.7-1.9 1.7 1.9"/>',
   sunMoon: '<circle cx="9" cy="9" r="3.4"/><path d="M9 2.5v1.5M9 14v1.5M2.5 9H4M14 9h1.5M4.4 4.4l1 1M12.6 12.6l1 1M4.4 13.6l1-1M12.6 5.4l1-1"/><path d="M21 17.2a5 5 0 0 1-6.2-6.2 5 5 0 1 0 6.2 6.2z"/>',
@@ -125,7 +125,7 @@ export function renderHome(el) {
     lastNextKey = nx.key + nx.at.getTime();
     const cur = currentKey(now, tt);
     const { greg, hij } = fmtDate(now);
-    const locLabel = S.loc.mode === 'gps' ? t('myLocation') : t('kfshRiyadh');
+    const locLabel = placeName();
     const g = S.goals[todayKey()] || {};
     const goalsDone = Object.values(g).filter(Boolean).length;
     const hour = now.getHours();

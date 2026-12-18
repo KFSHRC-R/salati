@@ -1,11 +1,14 @@
 // Adhan and azkar alerts. Phone: scheduled local notifications. Website: only while the page is open.
-import { S, t, native, platform, plugin, SOUNDS } from './state.js';
+import { S, t, native, platform, plugin, SOUNDS, isAr } from './state.js';
 import { prayerTimes, prayerName, hijri } from './prayer.js';
 
 const LN = plugin('LocalNotifications');
-const DAYS = 10;   // 10 days x (5 prayers + reminders), capped at 60: iOS keeps at most 64 pending
+const DAYS = 10;   // up to 10 days, soonest first, capped at 60 (iOS keeps at most 64 pending). shortcut: with every reminder on this covers ~4 days; opening the app refills it
 const MAX = 60;
 let webTimers = [];
+let HADITH = [];   // data/hadith.json: agreed-upon (Bukhari and Muslim) hadiths from HadeethEnc, one a day
+const MIN = 60000;
+const dayNo = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);   // same hadith on every phone that day
 
 export async function notifStatus() {
   if (LN) return (await LN.checkPermissions()).display === 'granted' ? 'granted' : (await LN.checkPermissions()).display === 'denied' ? 'denied' : 'prompt';
@@ -52,9 +55,17 @@ export function upcoming(now = new Date()) {
       if (eid) list.push({ at: new Date(+tt.fajr + 30 * 60000), kind: 'reminder', title: t(eid), body: t('eidBody') });
     }
     if (S.azkarRemind) {
-      list.push({ at: new Date(+tt.fajr + 20 * 60000), kind: 'reminder', title: t('morningAzkar'), body: t('azkarTime') });
-      list.push({ at: new Date(+tt.asr + 20 * 60000), kind: 'reminder', title: t('eveningAzkar'), body: t('azkarTime') });
+      list.push({ at: new Date(+tt.fajr + 20 * MIN), kind: 'reminder', title: t('morningAzkar'), body: t('azkarTime'), go: '#/azkar/27' });
+      list.push({ at: new Date(+tt.asr + 20 * MIN), kind: 'reminder', title: t('eveningAzkar'), body: t('azkarTime'), go: '#/azkar/27' });
     }
+    if (S.hadithRemind && HADITH.length) {
+      const hd = HADITH[dayNo(day) % HADITH.length];
+      list.push({ at: new Date(+tt.sunrise + 180 * MIN), kind: 'reminder', title: t('hadithTitle'), body: isAr() ? `${hd.ar}\n(متفق عليه)` : `${hd.en}\n(Agreed upon: al-Bukhari and Muslim)` });
+    }
+    if (S.tasbihRemind) list.push({ at: new Date(+tt.dhuhr + 40 * MIN), kind: 'reminder', title: t('tasbihTitle'), body: t('tasbihBody'), go: '#/tasbih' });
+    if (S.duhaRemind) list.push({ at: new Date(+tt.sunrise + 30 * MIN), kind: 'reminder', title: t('duhaTitle'), body: t('duhaBody') });
+    if (S.wirdRemind) list.push({ at: new Date(+tt.maghrib + 20 * MIN), kind: 'reminder', title: t('wirdTitle'), body: t('wirdBody'), go: '#/quran' });
+    if (S.witrRemind) list.push({ at: new Date(+tt.isha + 60 * MIN), kind: 'reminder', title: t('witrTitle'), body: t('witrBody') });
   }
   return list.filter(n => n.at > now).sort((a, b) => a.at - b.at).slice(0, MAX);
 }
@@ -68,7 +79,7 @@ function toNative(n, i) {
     schedule: { at: n.at, allowWhileIdle: true },
     sound: snd ? (platform === 'ios' ? `${snd}.caf` : `${snd}.wav`) : undefined,
     channelId: adhan ? (snd || 'tone') : 'reminders',
-    extra: { kind: n.kind }
+    extra: { kind: n.kind, go: n.go }
   };
 }
 
@@ -88,6 +99,7 @@ function pushNative() {
 
 export async function reschedule() {
   if (!S.loc) return;
+  if (S.hadithRemind && !HADITH.length) HADITH = await fetch('data/hadith.json').then(r => r.json()).catch(() => []);
   pushNative();
   if (LN) {
     if ((await notifStatus()) !== 'granted') return;
@@ -106,7 +118,7 @@ export async function reschedule() {
 
 let webAudio;
 function fireWeb(n) {
-  try { new Notification(n.title, { body: n.body, icon: 'img/icon-192.png', lang: S.lang }); } catch { /* some browsers only allow notifications from a service worker */ }
+  try { const x = new Notification(n.title, { body: n.body, icon: 'img/icon-192.png', lang: S.lang }); if (n.go) x.onclick = () => { focus(); location.hash = n.go; }; } catch { /* some browsers only allow notifications from a service worker */ }
   if (n.kind === 'adhan' && S.sound !== 'default') {
     webAudio?.pause();
     webAudio = new Audio(`audio/${S.sound}.mp3`);
@@ -128,3 +140,6 @@ export async function exactAlarmStatus() {
 }
 export const openExactAlarmSettings = () => LN?.changeExactNotificationSetting?.();
 
+
+// Tapping a reminder opens its page (tasbih, Quran, azkar).
+LN?.addListener('localNotificationActionPerformed', a => { const go = a.notification?.extra?.go; if (go) location.hash = go; });

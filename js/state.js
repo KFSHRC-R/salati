@@ -1,12 +1,22 @@
 // Saved settings, translations and small shared helpers.
 
 export const KFSH_RIYADH = { lat: 24.6705, lng: 46.6760, mode: 'kfsh' };
+// City centres for people who do not use GPS. [id, Arabic, English, lat, lng]
+export const CITIES = [
+  ['riyadh', 'الرياض', 'Riyadh', 24.7136, 46.6753], ['jeddah', 'جدة', 'Jeddah', 21.4858, 39.1925], ['makkah', 'مكة المكرمة', 'Makkah', 21.4225, 39.8262],
+  ['madinah', 'المدينة المنورة', 'Madinah', 24.4672, 39.6111], ['dammam', 'الدمام', 'Dammam', 26.4207, 50.0888], ['khobar', 'الخبر', 'Al Khobar', 26.2172, 50.1971],
+  ['ahsa', 'الأحساء', 'Al-Ahsa', 25.3833, 49.5867], ['jubail', 'الجبيل', 'Jubail', 27.0174, 49.6225], ['taif', 'الطائف', 'Taif', 21.2703, 40.4158],
+  ['qassim', 'بريدة', 'Buraydah', 26.3260, 43.9750], ['hail', 'حائل', 'Hail', 27.5114, 41.7208], ['tabuk', 'تبوك', 'Tabuk', 28.3835, 36.5662],
+  ['abha', 'أبها', 'Abha', 18.2164, 42.5053], ['khamis', 'خميس مشيط', 'Khamis Mushait', 18.3060, 42.7290], ['jazan', 'جازان', 'Jazan', 16.8892, 42.5511],
+  ['najran', 'نجران', 'Najran', 17.5656, 44.2289], ['baha', 'الباحة', 'Al-Baha', 20.0129, 41.4677], ['yanbu', 'ينبع', 'Yanbu', 24.0890, 38.0618],
+  ['arar', 'عرعر', 'Arar', 30.9753, 41.0381], ['jouf', 'سكاكا', 'Sakaka', 29.9697, 40.2064]
+];
 
 const DEFAULTS = {
   lang: 'ar', theme: 'auto', bg: 'paper', scale: 1,
-  loc: null,
+  loc: null, locAuto: true,   // locAuto: follow GPS every time the app opens
   notify: { fajr: true, sunrise: false, dhuhr: true, asr: true, maghrib: true, isha: true },
-  sound: 'makkah', before: 0, azkarRemind: true, kahfRemind: true, eidRemind: true, qada: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
+  sound: 'makkah', before: 0, azkarRemind: true, kahfRemind: true, eidRemind: true, hadithRemind: true, tasbihRemind: true, duhaRemind: true, wirdRemind: true, witrRemind: true, qada: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
   lastRead: null, khatma: null, reciter: 'Alafasy_128kbps',
   tasbih: { phrase: 0, target: 33, count: 0, laps: 0, days: {} },
   goals: {}, custom: []
@@ -16,6 +26,9 @@ let saved = {};
 try { saved = JSON.parse(localStorage.getItem('salati') || '{}'); } catch { saved = {}; }
 export const S = { ...structuredClone(DEFAULTS), ...saved };
 export const save = () => localStorage.setItem('salati', JSON.stringify(S));
+// Every reminder that has its own on/off switch in Settings (adhan per prayer is S.notify).
+export const REMINDERS = ['azkarRemind', 'hadithRemind', 'tasbihRemind', 'duhaRemind', 'wirdRemind', 'witrRemind', 'kahfRemind', 'eidRemind'];
+if ('worshipRemind' in S) { if (!S.worshipRemind) S.duhaRemind = S.wirdRemind = S.witrRemind = false; delete S.worshipRemind; }   // one switch became three (Dec 2026)
 
 // Adhan sounds: www/audio/<id>.mp3 (full), www/<id>.caf + android res/raw/<id>.wav (alert clip under 30 s)
 export const SOUNDS = ['makkah', 'madinah', 'adhan1', 'adhan2', 'adhan3'];
@@ -38,7 +51,7 @@ const T = {
   asr: ['العصر', 'Asr'], maghrib: ['المغرب', 'Maghrib'], isha: ['العشاء', 'Isha'],
   nextPrayer: ['الصلاة القادمة', 'Next prayer'], in: ['بعد', 'in'],
   qiblaHere: ['من موقعك الآن', 'Your current location'], qiblaSaved: ['تعذّر تحديد موقعك الآن، الاتجاه من', 'Could not get your position; using'], locatingQibla: ['جارٍ تحديد موقعك…', 'Finding your location…'],
-  myLocation: ['موقعك الحالي', 'Your location'], kfshRiyadh: ['KFSH الرياض', 'KFSH Riyadh'],
+  myLocation: ['موقعك الحالي', 'Your location'], orCity: ['أو اختر مدينتك', 'Or choose your city'], autoLoc: ['تتحدّث المواقيت تلقائيًا حسب موقعك كلما فتحت التطبيق.', 'Times update to where you are each time you open the app.'], kfshRiyadh: ['KFSH الرياض', 'KFSH Riyadh'],
   method: ['طريقة الحساب: أم القرى', 'Method: Umm al-Qura'],
   morningAzkar: ['أذكار الصباح', 'Morning azkar'], eveningAzkar: ['أذكار المساء', 'Evening azkar'],
   eidRemind: ['تهنئة العيدين (الفطر والأضحى)', 'Eid greetings (Fitr and Adha)'], eidFitr: ['عيد فطر مبارك', 'Eid al-Fitr Mubarak'], eidAdha: ['عيد أضحى مبارك', 'Eid al-Adha Mubarak'], eidBody: ['تقبّل الله منا ومنكم، وكل عام وأنتم بخير', 'May Allah accept from us and from you'],
@@ -96,18 +109,25 @@ const T = {
   background: ['لون الخلفية', 'Background colour'], textSize: ['حجم الخط والتكبير', 'Text size & zoom'],
   preview: ['بسم الله، هذا مثال لحجم الخط.', 'Bismillah. This is how text will look.'],
   location: ['الموقع', 'Location'], useGps: ['استخدم موقعي (GPS)', 'Use my location (GPS)'], useKfsh: ['استخدم KFSH الرياض', 'Use KFSH Riyadh'],
-  locating: ['جارٍ تحديد الموقع…', 'Finding your location…'], gpsFail: ['تعذّر تحديد الموقع، تم استخدام KFSH الرياض.', 'Could not get your location. Using KFSH Riyadh.'],
+  locating: ['جارٍ تحديد الموقع…', 'Finding your location…'], gpsFail: ['تعذّر تحديد الموقع. اسمح للتطبيق بالوصول إلى الموقع من إعدادات الهاتف، أو اختر مدينتك.', 'Could not get your location. Allow location access in the phone settings, or choose your city.'],
   notifications: ['التنبيهات', 'Notifications'], adhanSound: ['صوت الأذان', 'Adhan sound'],
   makkah: ['أذان مكة المكرمة', 'Makkah adhan'], madinah: ['أذان المدينة المنورة', 'Madinah adhan'],
   adhan1: ['أذان 1', 'Adhan 1'], adhan2: ['أذان 2 (صباح فخري)', 'Adhan 2 (Sabah Fakhri)'], adhan3: ['أذان 3', 'Adhan 3'], defaultTone: ['نغمة الجهاز', 'Device tone'], reminders: ['تذكيرات', 'Reminders'],
   qisas: ['قصص الأنبياء', "Prophets' stories"], qisasBy: ['ابن كثير · قصص الأنبياء', 'Ibn Kathir · Qisas al-Anbiya'],
-  qisasNote: ['من كتاب «قصص الأنبياء» للحافظ ابن كثير، بالنص العربي الكامل. اضغط ▶︎ ليقرأها صوت هاتفك، أو اضغط أي فقرة لتبدأ منها.', "From Ibn Kathir's Qisas al-Anbiya, full Arabic text. Press ▶︎ and your phone's voice reads it aloud, or tap any paragraph to start there."],
-  listenMin: ['نحو % دقيقة استماع', 'about % min listening'],
-  nextStory: ['القصة التالية', 'Next story'], phoneVoice: ['يقرأ بصوت الهاتف', "Read by your phone's voice"],
-  noArabicVoice: ['لا يوجد صوت عربي في الهاتف. أضفه من إعدادات الهاتف ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات.', 'No Arabic voice on this device. Add one in the phone settings under Accessibility → Spoken content → Voices.'],
+  qisasNote: ['من كتاب «قصص الأنبياء» للحافظ ابن كثير، بالنص العربي الكامل. اضغط أي فقرة لتحفظ موضعك، وتفتح القصة عنده في المرة القادمة.', "From Ibn Kathir's Qisas al-Anbiya, full Arabic text. Tap any paragraph to keep your place; the story opens there next time."],
+  readMin: ['نحو % دقيقة قراءة', 'about % min reading'],
+  nextStory: ['القصة التالية', 'Next story'],
   listen: ['استمع', 'Listen'], needInternetAudio: ['تعذّر تشغيل الصوت. تأكد من اتصال الإنترنت.', 'Could not play the audio. Check your internet connection.'],
   recitation: ['تلاوة', 'Recitation'], wholeQuran: ['القرآن كاملًا', 'Whole Quran'], wholeIntro: ['استمع إلى القرآن كاملًا بالقارئ الذي تختاره، مع حفظ موضع التوقف.', 'Listen to the whole Quran with your chosen reciter. Your place is saved.'], wholeStart: ['ابدأ من الفاتحة', 'Start from Al-Fatiha'], wholeResume: ['أكمل من', 'Continue from'], reciter: ['القارئ', 'Reciter'], needInternet: ['تعذّر تشغيل التلاوة. تأكد من اتصال الإنترنت.', 'Could not play the recitation. Check your internet connection.'],
   play: ['تشغيل', 'Play'], stop: ['إيقاف', 'Stop'], beforeAlert: ['تذكير قبل الصلاة', 'Reminder before prayer'], off: ['بدون', 'Off'], min: ['دقيقة', 'min'],
+  hadithRemind: ['حديث يومي صحيح (متفق عليه: رواه البخاري ومسلم)', 'Daily authentic hadith (agreed upon: al-Bukhari and Muslim)'], hadithTitle: ['حديث اليوم', 'Hadith of the day'],
+  tasbihRemind: ['تذكير بالتسبيح (بعد الظهر)', 'Tasbih reminder (after Dhuhr)'], tasbihTitle: ['التسبيح', 'Tasbih'], tasbihBody: ['خذ دقيقة للتسبيح وذكر الله', 'Take a minute to glorify and remember Allah'],
+  duhaRemind: ['صلاة الضحى (بعد الشروق بنصف ساعة)', 'Duha prayer (30 min after sunrise)'], wirdRemind: ['ورد القرآن اليومي (بعد المغرب)', 'Daily Quran reading (after Maghrib)'], witrRemind: ['صلاة الوتر (بعد العشاء بساعة)', 'Witr prayer (an hour after Isha)'],
+  adhanAlerts: ['تنبيهات الأذان', 'Adhan alerts'], remindersTitle: ['التذكيرات', 'Reminders'], allOff: ['إيقاف كل التذكيرات', 'Turn off all reminders'], allOn: ['تشغيل كل التذكيرات', 'Turn on all reminders'],
+  manageNote: ['اختر ما يصلك من تنبيهات، وأوقف ما لا تريده.', 'Choose which alerts you get and turn off the rest.'],
+  duhaTitle: ['صلاة الضحى', 'Duha prayer'], duhaBody: ['دخل وقت صلاة الضحى، وأقلّها ركعتان', 'Duha prayer time has begun; the least is two rak‘ahs'],
+  wirdTitle: ['وردك من القرآن', 'Your Quran reading'], wirdBody: ['اقرأ وردك اليومي من القرآن الكريم', 'Read your daily portion of the Quran'],
+  witrTitle: ['صلاة الوتر', 'Witr prayer'], witrBody: ['لا تنسَ صلاة الوتر، ووقتها من بعد العشاء إلى الفجر', 'Do not forget Witr; its time is from after Isha until Fajr'],
   azkarRemind: ['تذكير الأذكار (الصباح بعد الفجر، والمساء بعد العصر)', 'Azkar reminders (morning after Fajr, evening after Asr)'],
   testNotif: ['جرّب تنبيهًا بعد 5 ثوانٍ', 'Send a test alert in 5 seconds'], notifOn: ['التنبيهات مفعّلة', 'Notifications are on'],
   exactAlarm: ['للتنبيه في الوقت بالضبط على أندرويد، اسمح بالمنبهات الدقيقة', 'For on-time alerts on Android, allow exact alarms'], allow: ['السماح', 'Allow'],
@@ -152,3 +172,6 @@ export async function here() {
     return { lat: p.coords.latitude, lng: p.coords.longitude };
   } catch { return null; }
 }
+
+// The name shown for the place the prayer times are for.
+export const placeName = (loc = S.loc) => loc.mode === 'gps' ? t('myLocation') : loc.mode === 'city' ? (c => c ? c[isAr() ? 1 : 2] : t('kfshRiyadh'))(CITIES.find(x => x[0] === loc.city)) : t('kfshRiyadh');
