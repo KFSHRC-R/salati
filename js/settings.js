@@ -37,7 +37,6 @@ export async function renderSettings(el) {
       ${S.locAuto ? `<p class="muted small">${esc(t('autoLoc'))}</p>` : ''}
       <div class="set-row"><span>${esc(t('orCity'))}</span>
         <select id="city" aria-label="${esc(t('orCity'))}"><option value="" ${S.locAuto ? 'selected' : ''}>—</option><option value="kfsh" ${!S.locAuto && S.loc.mode === 'kfsh' ? 'selected' : ''}>${esc(t('kfshRiyadh'))}</option>${CITIES.map(c => `<option value="${c[0]}" ${!S.locAuto && S.loc.city === c[0] ? 'selected' : ''}>${esc(isAr() ? c[1] : c[2])}</option>`).join('')}</select></div>
-      <p class="muted small">${esc(t('method'))}</p>
       <p class="muted small" id="locMsg" role="status"></p>
     </section>
 
@@ -117,6 +116,7 @@ export function renderAbout(el) {
     ['تلاوة القرآن', 'التلاوات صوتيات آية بآية من موقع everyayah.com، وتلاوة ماهر المعيقلي من mp3quran.net، تُشغَّل عبر الإنترنت عند الضغط على تشغيل، ويمكن حفظ أي سورة على الجهاز للاستماع دون إنترنت.'],
     ['صوت الأذكار', 'التسجيلات الرسمية لكتاب «حصن المسلم» من موقع hisnmuslim.com، تُشغَّل عبر الإنترنت. سور الإخلاص والفلق والناس بصوت مشاري العفاسي، محفوظة في التطبيق.'],
     ['صورة الكعبة', 'تصوير Richard Mortel، ويكيميديا كومنز، برخصة CC BY 2.0.'],
+    ['صيام المريض', '«مجالس شهر رمضان» للشيخ محمد بن صالح العثيمين (دار الثريا، الرياض، الطبعة الثانية ١٤٢٤هـ)، عن المكتبة الشاملة، منقول كما هو.'],
     ['قصص الأنبياء', '«قصص الأنبياء» للحافظ ابن كثير (ت ٧٧٤هـ)، تحقيق د. مصطفى عبد الواحد، القاهرة ١٣٨٨هـ، عن المكتبة الشاملة.'],
     ['حديث اليوم', 'من «موسوعة الأحاديث النبوية المترجمة» (hadeethenc.com)، من قسم الفضائل والآداب، ولا يُختار إلا ما حكمت عليه الموسوعة بالصحة ورواه البخاري ومسلم كلاهما (متفق عليه). النص منقول كما هو.'],
     ['الهوية', 'شعار وخط 29LT Bukra حسب الدليل الإرشادي لمستشفى الملك فيصل التخصصي ومركز الأبحاث.'],
@@ -129,6 +129,7 @@ export function renderAbout(el) {
     ['Quran recitation', 'Verse-by-verse audio from everyayah.com, and Maher Al-Muaiqly from mp3quran.net, streamed when you press play. Any sura can be saved on the phone to listen offline.'],
     ['Azkar audio', 'Official Hisn al-Muslim recordings from hisnmuslim.com, streamed over the internet. Al-Ikhlas, Al-Falaq and An-Nas are recited by Mishary Alafasy and stored in the app.'],
     ['Kaaba photo', 'Photo by Richard Mortel, Wikimedia Commons, CC BY 2.0.'],
+    ['Fasting for the sick', 'Majalis Shahr Ramadan by Sheikh Muhammad ibn Salih Al-Uthaymeen (Dar al-Thurayya, Riyadh, 2nd ed. 1424 AH), from al-Maktaba al-Shamela, copied as-is.'],
     ["Prophets' stories", "Qisas al-Anbiya by Ibn Kathir (d. 774 AH), edited by Dr. Mustafa Abdul-Wahid, Cairo 1968, from al-Maktaba al-Shamela."],
     ['Hadith of the day', 'From the Encyclopedia of Translated Prophetic Hadiths (hadeethenc.com), Virtues and Manners section. Only hadiths the encyclopedia grades authentic and that both al-Bukhari and Muslim narrated (agreed upon). Text copied as-is; English is the encyclopedia\'s translation of the meaning.'],
     ['Brand', 'Logo and 29LT Bukra font from the King Faisal Specialist Hospital & Research Centre brand guideline.'],

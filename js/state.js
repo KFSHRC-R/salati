@@ -14,7 +14,7 @@ export const CITIES = [
 
 const DEFAULTS = {
   lang: 'ar', theme: 'auto', bg: 'paper', scale: 1,
-  loc: null, locAuto: true,   // locAuto: follow GPS every time the app opens
+  loc: null, locAuto: true, bedside: false, pinnedVerse: null,   // locAuto: follow GPS every time the app opens
   notify: { fajr: true, sunrise: false, dhuhr: true, asr: true, maghrib: true, isha: true },
   sound: 'makkah', before: 0, azkarRemind: true, kahfRemind: true, eidRemind: true, hadithRemind: true, tasbihRemind: true, duhaRemind: true, wirdRemind: true, witrRemind: true, qada: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
   lastRead: null, khatma: null, reciter: 'Alafasy_128kbps',
@@ -49,7 +49,7 @@ const T = {
   qibla: ['القبلة', 'Qibla'], more: ['المزيد', 'More'], settings: ['الإعدادات', 'Settings'],
   fajr: ['الفجر', 'Fajr'], sunrise: ['الشروق', 'Sunrise'], dhuhr: ['الظهر', 'Dhuhr'], jumuah: ['الجمعة', "Jumu'ah"],
   asr: ['العصر', 'Asr'], maghrib: ['المغرب', 'Maghrib'], isha: ['العشاء', 'Isha'],
-  nextPrayer: ['الصلاة القادمة', 'Next prayer'], in: ['بعد', 'in'],
+  nextPrayer: ['الصلاة القادمة', 'Next prayer'], nextReminder: ['التذكير القادم', 'Next reminder'], in: ['بعد', 'in'],
   qiblaHere: ['من موقعك الآن', 'Your current location'], qiblaSaved: ['تعذّر تحديد موقعك الآن، الاتجاه من', 'Could not get your position; using'], locatingQibla: ['جارٍ تحديد موقعك…', 'Finding your location…'],
   myLocation: ['موقعك الحالي', 'Your location'], orCity: ['أو اختر مدينتك', 'Or choose your city'], autoLoc: ['تتحدّث المواقيت تلقائيًا حسب موقعك كلما فتحت التطبيق.', 'Times update to where you are each time you open the app.'], kfshRiyadh: ['KFSH الرياض', 'KFSH Riyadh'],
   method: ['طريقة الحساب: أم القرى', 'Method: Umm al-Qura'],
@@ -124,6 +124,16 @@ const T = {
   tasbihRemind: ['تذكير بالتسبيح (بعد الظهر)', 'Tasbih reminder (after Dhuhr)'], tasbihTitle: ['التسبيح', 'Tasbih'], tasbihBody: ['خذ دقيقة للتسبيح وذكر الله', 'Take a minute to glorify and remember Allah'],
   duhaRemind: ['صلاة الضحى (بعد الشروق بنصف ساعة)', 'Duha prayer (30 min after sunrise)'], wirdRemind: ['ورد القرآن اليومي (بعد المغرب)', 'Daily Quran reading (after Maghrib)'], witrRemind: ['صلاة الوتر (بعد العشاء بساعة)', 'Witr prayer (an hour after Isha)'],
   adhanAlerts: ['تنبيهات الأذان', 'Adhan alerts'], remindersTitle: ['التذكيرات', 'Reminders'], allOff: ['إيقاف كل التذكيرات', 'Turn off all reminders'], allOn: ['تشغيل كل التذكيرات', 'Turn on all reminders'],
+  sawmGuide: ['صيام المريض', 'Fasting for the sick'],
+  pinVerse: ['ثبّت الآية المحددة في الشاشة الرئيسية', 'Pin the selected verse to the home screen'],
+  unpinVerse: ['أزل الآية من الشاشة الرئيسية', 'Remove the verse from the home screen'],
+  pinnedDone: ['ثُبّتت الآية في الشاشة الرئيسية', 'Verse pinned to the home screen'],
+  wallpaper: ['صورة الآية المحددة لخلفية الهاتف', 'Picture of the selected verse for your phone wallpaper'],
+  wallShared: ['بعد «حفظ الصورة» اجعلها خلفية من إعدادات الهاتف', 'After “Save Image”, set it as wallpaper in your phone settings'],
+  wallSaved: ['حُفظت الصورة، اجعلها خلفية من إعدادات الجهاز', 'Picture saved. Set it as wallpaper in your device settings'],
+  wallTooLong: ['الآية طويلة جدًا لصورة واحدة', 'This verse is too long for one picture'],
+  wallFailed: ['تعذّر إنشاء الصورة', 'Could not make the picture'],
+  bedside: ['وضع السرير: شاشة مبسّطة بخط كبير للمريض', 'Bedside mode: a simple big-text screen for patients'], bedsideExit: ['الخروج من وضع السرير', 'Exit bedside mode'],
   manageNote: ['اختر ما يصلك من تنبيهات، وأوقف ما لا تريده.', 'Choose which alerts you get and turn off the rest.'],
   duhaTitle: ['صلاة الضحى', 'Duha prayer'], duhaBody: ['دخل وقت صلاة الضحى، وأقلّها ركعتان', 'Duha prayer time has begun; the least is two rak‘ahs'],
   wirdTitle: ['وردك من القرآن', 'Your Quran reading'], wirdBody: ['اقرأ وردك اليومي من القرآن الكريم', 'Read your daily portion of the Quran'],

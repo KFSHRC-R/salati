@@ -48,6 +48,5 @@ export async function renderSickPrayer(el) {
       <h2 class="ch-head">كيف يصلي المريض؟</h2>${list(SALAH)}
       <h2 class="ch-head">كيف يتطهر المريض؟</h2>${list(TAHARA)}
       <p class="sign">كتبه الفقير إلى الله: محمد الصالح العثيمين</p>
-    </article>
-    <p class="source">مجموع فتاوى ورسائل العثيمين: ج١١ ص١٥٤–١٥٦، ج١٥ ص٢٢٩–٢٣٠ (رسالة في طهارة المريض وصلاته)</p>`));
+    </article>`));
 }

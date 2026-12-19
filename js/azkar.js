@@ -104,7 +104,7 @@ export async function renderChapter(el, id) {
   const cards = counterCards(c.items, c.id === 27 ? () => {
     const g = (S.goals[todayKey()] ||= {}); g[new Date().getHours() < 12 ? 'azkarAM' : 'azkarPM'] = true; save();
   } : null);
-  el.replaceChildren(h(`${head(c.title)}<p class="hint">${esc(t('tapToCount'))}</p><div class="dlist">${cards.html}</div><p class="source">${esc(Z.source)}</p>`));
+  el.replaceChildren(h(`${head(c.title)}<p class="hint">${esc(t('tapToCount'))}</p><div class="dlist">${cards.html}</div>`));
   cards.wire(el);
   return stopAzkarAudio;
 }
@@ -119,7 +119,7 @@ export async function renderSick(el) {
     const it = items[+i], prev = items[+i - 1];
     return (!prev || prev.ch !== it.ch ? `<h2 class="ch-head">${esc(it.ch)}</h2>` : '') + m;
   });
-  el.replaceChildren(h(`${head(t('sickDuaa'))}<a class="btn wide" href="#/sickprayer">${esc(t('sickPrayer'))}</a><div class="dlist">${html}</div><p class="source">${esc(Z.source)}</p>`));
+  el.replaceChildren(h(`${head(t('sickDuaa'))}<a class="btn wide" href="#/sickprayer">${esc(t('sickPrayer'))}</a><a class="btn ghost wide" href="#/sawm">${esc(t('sawmGuide'))}</a><div class="dlist">${html}</div>`));
   cards.wire(el);
   return stopAzkarAudio;
 }
@@ -137,12 +137,12 @@ export async function renderRuqya(el) {
       ${RUQYA.map(([s, a, b]) => {
         const sura = Q.suras[s - 1];
         const whole = a === 1 && b === sura.ayas.length;
-        const verses = sura.ayas.slice(a - 1, b).map((v, i) => `<span class="ayah" data-k="${s}:${a + i}">${esc(v)} <span class="ayah-no">${arNum(a + i)}</span></span>`).join(' ');
+        const verses = sura.ayas.slice(a - 1, b).map((v, i) => `<span class="ayah" data-k="${s}:${a + i}">${esc(v)} <span class="ayah-no">&#x6DD;${arNum(a + i)}</span></span>`).join(' ');
         return `<section><h2 class="ch-head">${esc(isAr() ? `سورة ${sura.name}` : sura.tname)} <small>${whole ? '' : `${num(a)}${b > a ? `–${num(b)}` : ''}`}</small></h2>
           ${whole && s !== 1 ? `<p class="basmala sm">${esc(basmala)}</p>` : ''}<p class="qflow">${verses}</p></section>`;
       }).join('')}
       <a class="btn ghost wide" href="#/sick">${esc(t('sickDuaa'))}</a>
-    </article><p class="source">${esc(Q.source)}</p>`));
+    </article>`));
   el.querySelector('#resetZ').remove();
   el.append(h('<div class="toast" id="toast" role="status"></div>'));
 

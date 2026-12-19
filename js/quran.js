@@ -1,6 +1,8 @@
 // Quran: surah and juz lists, search, reader, khatma plan.
 import { S, save, t, esc, num, arNum, isAr, h, todayKey } from './state.js';
 import { attachPlayer, startWhole, RECITERS } from './recite.js';
+import { pushNative } from './notify.js';
+import { verseWallpaper, saveWallpaper, canSaveWallpaper } from './wallpaper.js';
 
 let Q;
 export const loadQuran = async () => (Q ||= await (await fetch('data/quran.json')).json());
@@ -158,7 +160,7 @@ export async function renderReader(el, sn = 1, an = 1) {
     const a = i + 1, key = `${sn}:${a}`;
     const marks = (juzStarts.has(key) && a > 1 ? `<span class="pmark juzmark">${esc(t('juzN'))} ${num(juzStarts.get(key))}</span>` : '') +
       (pageStarts.has(key) && a > 1 ? `<span class="pmark">${esc(t('page'))} ${num(pageStarts.get(key))}</span>` : '');
-    return `${marks}<span class="ayah" id="a${a}" data-a="${a}" tabindex="0">${rub.has(key) ? '<span class="rub">۞</span> ' : ''}${esc(txt)} <span class="ayah-no">${arNum(a)}</span></span> `;
+    return `${marks}<span class="ayah" id="a${a}" data-a="${a}" tabindex="0">${rub.has(key) ? '<span class="rub">۞</span> ' : ''}${esc(txt)} <span class="ayah-no">&#x6DD;${arNum(a)}</span></span> `;
   }).join('');
   el.replaceChildren(h(`
     <header class="reader-head">
@@ -170,6 +172,8 @@ export async function renderReader(el, sn = 1, an = 1) {
       ${sn !== 1 && sn !== 9 ? `<p class="basmala">${esc(Q.suras[0].ayas[0])}</p>` : ''}
       <p class="qflow">${verses}</p>
     </article>
+    <button class="btn ghost wide" id="pin"></button>
+    ${canSaveWallpaper() ? `<button class="btn ghost wide" id="wall">${esc(t('wallpaper'))}</button>` : ''}
     <nav class="reader-nav">
       ${sn > 1 ? `<a class="btn ghost" href="#/read/${sn - 1}/1">${esc(t('prevSura'))}</a>` : '<span></span>'}
       ${sn < 114 ? `<a class="btn" href="#/read/${sn + 1}/1">${esc(t('nextSura'))}</a>` : ''}
@@ -201,6 +205,29 @@ export async function renderReader(el, sn = 1, an = 1) {
     player.jump(+v.dataset.a);
     say(`${t('saved')} · ${isAr() ? s.name : s.tname} ${num(v.dataset.a)}`);
   });
+  // Pin the selected verse to the home page and the iPhone "آية" widget (text kept with it, so neither needs the Quran file).
+  const pinBtn = el.querySelector('#pin');
+  const selA = () => +(el.querySelector('.ayah.sel')?.dataset.a || an);
+  const pinLabel = () => { const p = S.pinnedVerse; pinBtn.textContent = t(p && p.s === sn && p.a === selA() ? 'unpinVerse' : 'pinVerse'); };
+  pinBtn.onclick = () => {
+    const a = selA(), p = S.pinnedVerse;
+    S.pinnedVerse = p && p.s === sn && p.a === a ? null : { s: sn, a, text: s.ayas[a - 1], name: s.name };
+    save(); pushNative(); pinLabel();
+    say(t(S.pinnedVerse ? 'pinnedDone' : 'unpinVerse'));
+  };
+  el.querySelector('.qflow').addEventListener('click', pinLabel);
+  const wall = el.querySelector('#wall');
+  if (wall) wall.onclick = async e => {
+    const b = e.currentTarget, a = selA();
+    b.disabled = true;
+    try {
+      const blob = await verseWallpaper({ text: s.ayas[a - 1], ref: `سورة ${s.name}، الآية ${arNum(a)}` });
+      if (!blob) return say(t('wallTooLong'));
+      const r = await saveWallpaper(blob, `salati-${sn}-${a}.png`);
+      if (r !== 'cancelled') say(t(r === 'downloaded' ? 'wallSaved' : 'wallShared'));
+    } catch { say(t('wallFailed')); } finally { b.disabled = false; }
+  };
+  requestAnimationFrame(pinLabel);
   if (an > 1) requestAnimationFrame(() => { const v = el.querySelector(`#a${an}`); v?.scrollIntoView({ block: 'center' }); v?.classList.add('sel'); });
   if (!S.lastRead || S.lastRead.s !== sn || an > 1) { S.lastRead = { s: sn, a: an, name: isAr() ? s.name : s.tname }; save(); }
   return player.stop;

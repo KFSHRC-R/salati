@@ -274,7 +274,7 @@ export function renderQada(el) {
 }
 export function renderMore(el) {
   const items = [['qisas', '#/qisas'], ['tasbih', '#/tasbih'], ['goals', '#/goals'], ['calendar', '#/calendar'], ['mosques', mosquesUrl()],
-    ['qada', '#/qada', 'goals'], ['sickPrayer', '#/sickprayer', 'sick'], ['sickDuaa', '#/sick', 'sick'], ['ruqya', '#/ruqya'], ['settings', '#/settings'], ['about', '#/about']];
+    ['qada', '#/qada', 'goals'], ['sickPrayer', '#/sickprayer', 'sick'], ['sawmGuide', '#/sawm', 'sick'], ['sickDuaa', '#/sick', 'sick'], ['ruqya', '#/ruqya'], ['settings', '#/settings'], ['about', '#/about']];
   el.replaceChildren(h(`<header class="page-head rise"><h1>${esc(t('more'))}</h1></header>
     <section class="more-grid rise">${items.map(([k, href, ic], i) => `<a class="more-item" href="${href}" style="--d:${i * 0.4}" ${href.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>
       <svg viewBox="0 0 24 24" aria-hidden="true">${ICON[ic || k]}</svg><b>${esc(t(k))}</b>${k === 'mosques' ? `<small>${esc(t('mosquesNote'))}</small>` : ''}</a>`).join('')}</section>`));

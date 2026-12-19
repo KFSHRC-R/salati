@@ -1,5 +1,5 @@
 // App shell: look (theme, background, text size, language), location, routing.
-import { S, save, t, esc, KFSH_RIYADH, CITIES, BACKGROUNDS, plugin } from './state.js';
+import { S, save, t, esc, KFSH_RIYADH, CITIES, BACKGROUNDS, plugin, native } from './state.js';
 import { renderHome } from './prayer.js';
 import { renderQuran, renderReader } from './quran.js';
 import { renderAzkar, renderChapter, renderSick, renderRuqya } from './azkar.js';
@@ -8,6 +8,8 @@ import { renderSettings, renderAbout } from './settings.js';
 import { reschedule } from './notify.js';
 import { renderQisas } from './qisas.js';
 import { renderSickPrayer } from './sickprayer.js';
+import { renderBedside } from './bedside.js';
+import { renderSawm } from './sawm.js';
 
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
 
@@ -59,7 +61,7 @@ function drawNav() {
     `<a href="#/${k}" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${esc(t(k))}</span></a>`).join('');
   markNav();
 }
-const SECTION = { home: 'home', quran: 'quran', read: 'quran', azkar: 'azkar', sick: 'azkar', sickprayer: 'azkar', ruqya: 'azkar', qibla: 'qibla' };
+const SECTION = { home: 'home', quran: 'quran', read: 'quran', azkar: 'azkar', sick: 'azkar', sickprayer: 'azkar', sawm: 'azkar', ruqya: 'azkar', qibla: 'qibla' };
 function markNav() {
   const name = location.hash.replace(/^#\/?/, '').split('/')[0] || 'home';
   const sec = SECTION[name] || 'more';
@@ -69,7 +71,7 @@ function markNav() {
 const ROUTES = {
   home: renderHome, quran: renderQuran, read: renderReader, azkar: (el, id) => (id ? renderChapter(el, id) : renderAzkar(el)),
   sick: renderSick, sickprayer: renderSickPrayer, ruqya: renderRuqya, qibla: renderQibla, more: renderMore, tasbih: renderTasbih, goals: renderGoals, qada: renderQada,
-  calendar: renderCalendar, qisas: renderQisas, settings: renderSettings, about: renderAbout
+  calendar: renderCalendar, qisas: renderQisas, settings: renderSettings, about: renderAbout, bedside: renderBedside, sawm: renderSawm
 };
 let cleanup;
 async function route() {
@@ -82,7 +84,8 @@ async function route() {
   view.replaceChildren(fresh);
   markNav();
   if (!(name === 'read' && +args[1] > 1)) window.scrollTo(0, 0);
-  try { cleanup = await (ROUTES[name] || renderHome)(fresh, ...args.map(decodeURIComponent)); }
+  const page = (!name || name === 'home') && S.bedside ? renderBedside : ROUTES[name] || renderHome;   // bedside mode replaces the home page
+  try { cleanup = await page(fresh, ...args.map(decodeURIComponent)); }
   catch (e) { console.error(e); fresh.innerHTML = `<p class="list-note">⚠︎ ${esc(e.message)}</p>`; }
 }
 
@@ -96,3 +99,6 @@ if (S.locAuto) locate();
 reschedule();
 // Back in front: follow the phone's location again and refill the notification queue.
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (S.locAuto) locate(); reschedule(); });
+
+// Website only: save the app's files so it opens offline (sw.js).
+if (!native && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

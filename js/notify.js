@@ -1,5 +1,5 @@
 // Adhan and azkar alerts. Phone: scheduled local notifications. Website: only while the page is open.
-import { S, t, native, platform, plugin, SOUNDS, isAr } from './state.js';
+import { S, t, native, platform, plugin, SOUNDS, isAr, arNum } from './state.js';
 import { prayerTimes, prayerName, hijri } from './prayer.js';
 
 const LN = plugin('LocalNotifications');
@@ -48,45 +48,47 @@ export function upcoming(now = new Date()) {
         list.push({ at: new Date(tt[k] - S.before * 60000), kind: 'reminder', title: `${t('remain')} ${S.before} ${t('minutesLeft')} ${name}`.trim(), body: t('appName') });
       }
     }
-    if (S.kahfRemind && day.getDay() === 5) list.push({ at: new Date(+tt.sunrise + 60 * 60000), kind: 'reminder', title: t('kahfTitle'), body: t('kahfBody') });   // Friday, an hour after sunrise
+    if (S.kahfRemind && day.getDay() === 5) list.push({ at: new Date(+tt.sunrise + 60 * 60000), kind: 'reminder', w: 1, title: t('kahfTitle'), body: t('kahfBody') });   // Friday, an hour after sunrise
     if (S.eidRemind) {   // 1 Shawwal and 10 Dhul-Hijjah by Umm al-Qura, 30 min after Fajr
       const h = hijri(day);
       const eid = h.m === 10 && h.d === 1 ? 'eidFitr' : h.m === 12 && h.d === 10 ? 'eidAdha' : null;
-      if (eid) list.push({ at: new Date(+tt.fajr + 30 * 60000), kind: 'reminder', title: t(eid), body: t('eidBody') });
+      if (eid) list.push({ at: new Date(+tt.fajr + 30 * 60000), kind: 'reminder', w: 1, title: t(eid), body: t('eidBody') });
     }
     if (S.azkarRemind) {
-      list.push({ at: new Date(+tt.fajr + 20 * MIN), kind: 'reminder', title: t('morningAzkar'), body: t('azkarTime'), go: '#/azkar/27' });
-      list.push({ at: new Date(+tt.asr + 20 * MIN), kind: 'reminder', title: t('eveningAzkar'), body: t('azkarTime'), go: '#/azkar/27' });
+      list.push({ at: new Date(+tt.fajr + 20 * MIN), kind: 'reminder', w: 1, title: t('morningAzkar'), body: t('azkarTime'), go: '#/azkar/27' });
+      list.push({ at: new Date(+tt.asr + 20 * MIN), kind: 'reminder', w: 1, title: t('eveningAzkar'), body: t('azkarTime'), go: '#/azkar/27' });
     }
     if (S.hadithRemind && HADITH.length) {
       const hd = HADITH[dayNo(day) % HADITH.length];
-      list.push({ at: new Date(+tt.sunrise + 180 * MIN), kind: 'reminder', title: t('hadithTitle'), body: isAr() ? `${hd.ar}\n(متفق عليه)` : `${hd.en}\n(Agreed upon: al-Bukhari and Muslim)` });
+      list.push({ at: new Date(+tt.sunrise + 180 * MIN), kind: 'reminder', w: 1, title: t('hadithTitle'), body: isAr() ? `${hd.ar}\n(متفق عليه)` : `${hd.en}\n(Agreed upon: al-Bukhari and Muslim)` });
     }
-    if (S.tasbihRemind) list.push({ at: new Date(+tt.dhuhr + 40 * MIN), kind: 'reminder', title: t('tasbihTitle'), body: t('tasbihBody'), go: '#/tasbih' });
-    if (S.duhaRemind) list.push({ at: new Date(+tt.sunrise + 30 * MIN), kind: 'reminder', title: t('duhaTitle'), body: t('duhaBody') });
-    if (S.wirdRemind) list.push({ at: new Date(+tt.maghrib + 20 * MIN), kind: 'reminder', title: t('wirdTitle'), body: t('wirdBody'), go: '#/quran' });
-    if (S.witrRemind) list.push({ at: new Date(+tt.isha + 60 * MIN), kind: 'reminder', title: t('witrTitle'), body: t('witrBody') });
+    if (S.tasbihRemind) list.push({ at: new Date(+tt.dhuhr + 40 * MIN), kind: 'reminder', w: 1, title: t('tasbihTitle'), body: t('tasbihBody'), go: '#/tasbih' });
+    if (S.duhaRemind) list.push({ at: new Date(+tt.sunrise + 30 * MIN), kind: 'reminder', w: 1, title: t('duhaTitle'), body: t('duhaBody') });
+    if (S.wirdRemind) list.push({ at: new Date(+tt.maghrib + 20 * MIN), kind: 'reminder', w: 1, title: t('wirdTitle'), body: t('wirdBody'), go: '#/quran' });
+    if (S.witrRemind) list.push({ at: new Date(+tt.isha + 60 * MIN), kind: 'reminder', w: 1, title: t('witrTitle'), body: t('witrBody') });
   }
   return list.filter(n => n.at > now).sort((a, b) => a.at - b.at).slice(0, MAX);
 }
 
-function toNative(n, i) {
+// exact: only when Android already allows exact alarms; otherwise the plugin opens the system alarm page on every schedule().
+function toNative(n, i, exact = true) {
   const adhan = n.kind === 'adhan';
   const snd = adhan && S.sound !== 'default' ? S.sound : null;
   return {
     id: i + 1,
     title: n.title, body: n.body,
     schedule: { at: n.at, allowWhileIdle: true },
+    isExactNotification: exact,
     sound: snd ? (platform === 'ios' ? `${snd}.caf` : `${snd}.wav`) : undefined,
     channelId: adhan ? (snd || 'tone') : 'reminders',
     extra: { kind: n.kind, go: n.go }
   };
 }
 
-// iPhone widget and Apple Watch: hand the next 3 days of prayer times to the native side (WidgetBridgePlugin.swift).
+// Home-screen widgets (iPhone, Android) and Apple Watch: hand the next 3 days of prayer times to the native side (WidgetBridgePlugin.swift / .java).
 // nativePromise: the plugin is registered in MainViewController, after the web view's plugin list is built.
-const WB = platform === 'ios' && native ? { setTimes: o => window.Capacitor.nativePromise('WidgetBridge', 'setTimes', o) } : null;
-function pushNative() {
+const WB = native ? { setTimes: o => window.Capacitor.nativePromise('WidgetBridge', 'setTimes', o) } : null;
+export function pushNative() {
   if (!WB) return;
   const list = [];
   for (let d = 0; d < 3; d++) {
@@ -94,7 +96,9 @@ function pushNative() {
     const tt = prayerTimes(day);
     for (const k of ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']) list.push({ k, n: prayerName(k, day), t: +tt[k] });
   }
-  WB.setTimes({ json: JSON.stringify({ title: t('nextPrayer'), rtl: S.lang === 'ar', list }) }).catch(() => {});
+  const v = S.pinnedVerse, verse = v ? { t: v.text, r: `${v.name}، الآية ${arNum(v.a)}` } : null;
+  const rem = upcoming().filter(n => n.w).slice(0, 30).map(n => ({ n: n.title, t: +n.at }));   // next worship reminders the user has switched on
+  WB.setTimes({ json: JSON.stringify({ title: t('nextPrayer'), remTitle: t('nextReminder'), rtl: S.lang === 'ar', list, verse, rem }) }).catch(() => {});
 }
 
 export async function reschedule() {
@@ -106,7 +110,8 @@ export async function reschedule() {
     await makeChannels();
     const pending = (await LN.getPending()).notifications;
     if (pending.length) await LN.cancel({ notifications: pending.map(n => ({ id: n.id })) });
-    const list = upcoming().map(toNative);
+    const exact = (await exactAlarmStatus()) === 'granted';
+    const list = upcoming().map((n, i) => toNative(n, i, exact));
     if (list.length) await LN.schedule({ notifications: list });
     return;
   }
@@ -129,7 +134,7 @@ function fireWeb(n) {
 export async function testNotif() {
   if ((await notifStatus()) !== 'granted' && !(await askNotif())) return false;
   const n = { at: new Date(Date.now() + 5000), kind: 'adhan', title: t('testTitle'), body: t('testBody') };
-  if (LN) { await makeChannels(); await LN.schedule({ notifications: [{ ...toNative(n, 0), id: 9999 }] }); }
+  if (LN) { await makeChannels(); await LN.schedule({ notifications: [{ ...toNative(n, 0, (await exactAlarmStatus()) === 'granted'), id: 9999 }] }); }
   else setTimeout(() => fireWeb(n), 5000);
   return true;
 }

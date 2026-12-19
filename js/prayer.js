@@ -1,5 +1,5 @@
 // Prayer times (Umm al-Qura) and the home screen.
-import { S, save, t, esc, num, isAr, h, todayKey, haptic , placeName } from './state.js';
+import { S, save, t, esc, num, arNum, isAr, h, todayKey, haptic , placeName } from './state.js';
 import { reschedule, notifStatus, askNotif } from './notify.js';
 import { ummAlQura } from './times-core.js';
 import { startWhole } from './recite.js';
@@ -44,7 +44,7 @@ function currentKey(now, tt) {
   return cur === 'sunrise' ? null : cur; // between sunrise and Dhuhr no prayer is "current"
 }
 
-function countdown(ms) {
+export function countdown(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
   const p = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(v => String(v).padStart(2, '0'));
   return p.join(':');
@@ -161,8 +161,9 @@ export function renderHome(el) {
             <button class="bell" data-k="${k}" aria-pressed="${!!S.notify[k]}" aria-label="${esc(prayerName(k, now))}: ${esc(t('notifications'))}">${BELL(!!S.notify[k])}</button>
           </div>`;
         }).join('')}
-        <p class="method">${esc(t('method'))}</p>
       </section>
+      ${S.pinnedVerse ? `<a class="card pinv rise" style="--d:2" href="#/read/${S.pinnedVerse.s}/${S.pinnedVerse.a}" lang="ar" dir="rtl">
+        <p class="pinv-t">﴿${esc(S.pinnedVerse.text)}﴾</p><small>${esc(S.pinnedVerse.name)}، الآية ${arNum(S.pinnedVerse.a)}</small></a>` : ''}
       <section class="tiles rise" style="--d:2">
         ${tile('#/azkar/27', am ? IC.sun : IC.moon, azkarLabel, t('azkar'))}
         ${tile('#/sick', IC.hands, t('duas'), t('duasSub'))}
@@ -170,7 +171,9 @@ export function renderHome(el) {
         ${tile('#/goals', IC.check, `${num(goalsDone)} / ${num(10 + S.custom.length)}`, t('todayGoals'), 'gtile')}
         ${tile('#/tasbih', IC.beads, t('sebha'), `${t('todayTotal')}: ${num(S.tasbih.days[todayKey()] || 0)}`)}
         ${tile('#/qibla', IC.compass, t('qibla'), t('qiblaAngle'))}
-      </section>`));
+      </section>
+      <a class="btn ghost wide rise" style="--d:3" href="#/bedside" id="bedOn">${esc(t('bedside'))}</a>`));
+    el.querySelector('#bedOn').onclick = () => { S.bedside = true; save(); };
 
     if (lr?.listen) el.querySelector('#qtile').onclick = e => { e.preventDefault(); startWhole(lr); }; // starts from the tap, so iPhone allows the sound
     el.querySelectorAll('.done-btn').forEach(b => b.onclick = () => {
