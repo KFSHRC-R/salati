@@ -451,7 +451,7 @@ select { border: 1px solid var(--line); background: var(--card); border-radius: 
 .sheet .row { width: 100%; border: 0; background: none; text-align: start; font: inherit; color: inherit; }
 .sheet .row b { font-family: var(--quran); font-weight: 400; font-size: 1.15rem; }
 .sheet .row[aria-current=true] { background: var(--tint); }
-.sheet > .btn { width: 100%; margin-top: .8rem; }
+.sheet > .btn, #sheetBody > .btn { width: 100%; margin-top: .8rem; }
 
 /* Qibla map */
 .qmap { height: min(62vh, 30rem); border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: .6rem; z-index: 0; }
@@ -514,3 +514,16 @@ body.bed-night .view { filter: brightness(.55); }
 .pinv { display: block; text-decoration: none; color: inherit; text-align: center; }
 .pinv-t { font-family: var(--quran, inherit); font-size: 1.25rem; line-height: 2.1; margin: 0 0 .3rem; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .pinv small { color: var(--ink-2); }
+
+/* Ayah menu: tafsir, home screen, saved place */
+.ayah.bm { box-shadow: inset 0 -2px 0 var(--gold); }
+.ayah.bm .ayah-no::after { content: ""; display: inline-block; width: .45em; height: .65em; margin-inline-start: .15em; vertical-align: super; background: var(--gold); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
+.sheet .row b.ui { font-family: inherit; font-weight: 600; font-size: 1rem; }
+.sheet .list { margin-bottom: .2rem; }
+.tf { max-height: 58dvh; overflow-y: auto; }
+.tf-group { color: var(--gold-ink); font-weight: 600; margin: 0 0 .4rem; }
+.tf-ayah { font-family: var(--quran); font-size: 1.35rem; line-height: 2.1; margin: 0 0 .8rem; padding: .6rem .8rem; border-radius: var(--r); background: var(--tint); }
+.tf-text { font-size: 1.05rem; line-height: 1.9; margin: 0; }
+.tq { color: var(--green); font-weight: 700; }
+.tf-btns { display: flex; gap: .6rem; margin-top: .8rem; }
+.tf-btns .btn { flex: 1; }

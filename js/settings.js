@@ -111,6 +111,7 @@ export function renderAbout(el) {
   const rows = ar ? [
     ['مواقيت الصلاة', 'تقويم أم القرى: الفجر عند 18.5 درجة، والعشاء بعد المغرب بـ90 دقيقة (120 دقيقة في رمضان). الحساب بمكتبة adhan المفتوحة المصدر.'],
     ['نص القرآن الكريم', 'نص المصحف العثماني من مشروع تنزيل (tanzil.net)، منقول كما هو دون أي تعديل، وخط Amiri Quran.'],
+    ['التفسير', 'التفسير الميسر، تأليف نخبة من العلماء، إصدار مجمع الملك فهد لطباعة المصحف الشريف (النص من Quran.com).'],
     ['الأذكار والأدعية', 'كتاب حصن المسلم للشيخ سعيد بن علي بن وهف القحطاني، من الموقع الرسمي hisnmuslim.com. الآيات داخل الأذكار مأخوذة من نص المصحف أعلاه، وعدد التكرار مطابق لما ذكره الكتاب في نص كل ذكر.'],
     ['الأذان', 'من ويكيميديا كومنز: أذان مكة (المسجد الحرام، Seyfula Islam، CC BY 3.0)، أذان المدينة (المسجد النبوي، ejaz215 عبر freesound، CC BY 3.0)، أذان 1 (CC0)، أذان 2 صباح فخري (ملك عام)، أذان 3 (Atcovi، CC0).'],
     ['تلاوة القرآن', 'التلاوات صوتيات آية بآية من موقع everyayah.com، وتلاوة ماهر المعيقلي من mp3quran.net، تُشغَّل عبر الإنترنت عند الضغط على تشغيل، ويمكن حفظ أي سورة على الجهاز للاستماع دون إنترنت.'],
@@ -124,6 +125,7 @@ export function renderAbout(el) {
   ] : [
     ['Prayer times', 'Umm al-Qura: Fajr at 18.5°, Isha 90 minutes after Maghrib (120 in Ramadan). Calculated with the open-source adhan library.'],
     ['Quran text', 'Uthmani Mushaf text from the Tanzil Project (tanzil.net), copied without any change. Amiri Quran font.'],
+    ['Tafsir', 'Tafsir al-Muyassar by a group of scholars, published by the King Fahd Glorious Quran Printing Complex (text from Quran.com).'],
     ['Azkar & duaa', 'Hisn al-Muslim by Sheikh Saeed bin Ali bin Wahf Al-Qahtani, from the official site hisnmuslim.com. Quran verses inside the azkar are taken from the Mushaf text above, and each repeat count matches what the book states in that dhikr.'],
     ['Adhan', 'From Wikimedia Commons: Makkah adhan (Masjid al-Haram, Seyfula Islam, CC BY 3.0), Madinah adhan (Prophet\'s Mosque, ejaz215 via freesound, CC BY 3.0), Adhan 1 (CC0), Adhan 2 by Sabah Fakhri (public domain), Adhan 3 (Atcovi, CC0).'],
     ['Quran recitation', 'Verse-by-verse audio from everyayah.com, and Maher Al-Muaiqly from mp3quran.net, streamed when you press play. Any sura can be saved on the phone to listen offline.'],

@@ -6,6 +6,22 @@ import { verseWallpaper, saveWallpaper, canSaveWallpaper } from './wallpaper.js'
 
 let Q;
 export const loadQuran = async () => (Q ||= await (await fetch('data/quran.json')).json());
+// Tafsir al-Muyassar (King Fahd Complex). Loaded only when first opened. An entry that is a number
+// means "explained together with that ayah" (the book explains some ayat as one group).
+let TF;
+const loadTafsir = async () => (TF ||= await fetch('data/tafsir.json').then(r => { if (!r.ok) throw r.status; return r.json(); }));
+// {{…}} marks Quran words quoted inside the tafsir.
+const tafsirHTML = x => esc(x).replace(/\{\{(.*?)\}\}/g, '<span class="tq">$1</span>');
+// Sign-language tafsir by the King Fahd Complex (official YouTube playlist): video id and the second each
+// surah starts. Times were read off the surah titles in the videos, 2026-12-22.
+const SIGN = {};
+[['JCrvpggLT9E', { 1: 570, 114: 1045, 113: 1445, 112: 1710, 111: 1990, 110: 2350, 109: 2600, 108: 2905, 107: 3180, 106: 3605 }],
+ ['BPb9xLiCGD0', { 105: 0, 104: 293, 103: 617, 102: 873, 101: 1217, 100: 1581, 99: 2105, 98: 2471, 97: 3059, 96: 3423 }],
+ ['hURHVfqPu0Y', { 95: 0, 94: 333, 93: 645, 92: 1101, 91: 1753, 90: 2289 }],
+ ['6ElkImGSwjA', { 89: 0, 88: 1269, 87: 2209, 86: 2779 }],
+ ['Xj0EY4vN1FE', { 85: 0, 84: 1193, 83: 2485, 82: 4301 }],
+ ['Zlq1XjroYOE', { 81: 0, 80: 1240, 79: 3061, 78: 4885 }],
+].forEach(([v, m]) => Object.entries(m).forEach(([sn, sec]) => { SIGN[sn] = `https://www.youtube.com/watch?v=${v}&t=${sec}s`; }));
 
 // Search ignores vowel marks and letter forms, so "الرحمن" finds "ٱلرَّحْمَٰنِ".
 export const norm = s => s
@@ -160,7 +176,7 @@ export async function renderReader(el, sn = 1, an = 1) {
     const a = i + 1, key = `${sn}:${a}`;
     const marks = (juzStarts.has(key) && a > 1 ? `<span class="pmark juzmark">${esc(t('juzN'))} ${num(juzStarts.get(key))}</span>` : '') +
       (pageStarts.has(key) && a > 1 ? `<span class="pmark">${esc(t('page'))} ${num(pageStarts.get(key))}</span>` : '');
-    return `${marks}<span class="ayah" id="a${a}" data-a="${a}" tabindex="0">${rub.has(key) ? '<span class="rub">۞</span> ' : ''}${esc(txt)} <span class="ayah-no">&#x6DD;${arNum(a)}</span></span> `;
+    return `${marks}<span class="ayah${S.bookmark?.s === sn && S.bookmark.a === a ? ' bm' : ''}" id="a${a}" data-a="${a}" tabindex="0" role="button">${rub.has(key) ? '<span class="rub">۞</span> ' : ''}${esc(txt)} <span class="ayah-no">&#x6DD;${arNum(a)}</span></span> `;
   }).join('');
   el.replaceChildren(h(`
     <header class="reader-head">
@@ -172,16 +188,16 @@ export async function renderReader(el, sn = 1, an = 1) {
       ${sn !== 1 && sn !== 9 ? `<p class="basmala">${esc(Q.suras[0].ayas[0])}</p>` : ''}
       <p class="qflow">${verses}</p>
     </article>
-    <button class="btn ghost wide" id="pin"></button>
+    ${SIGN[sn] ? `<a class="btn ghost wide" href="${SIGN[sn]}" target="_blank" rel="noopener">${esc(t('signLang'))}</a>` : ''}
     ${canSaveWallpaper() ? `<button class="btn ghost wide" id="wall">${esc(t('wallpaper'))}</button>` : ''}
     <nav class="reader-nav">
       ${sn > 1 ? `<a class="btn ghost" href="#/read/${sn - 1}/1">${esc(t('prevSura'))}</a>` : '<span></span>'}
       ${sn < 114 ? `<a class="btn" href="#/read/${sn + 1}/1">${esc(t('nextSura'))}</a>` : ''}
     </nav>
+    <dialog class="sheet" id="ayahSheet" lang="ar"><div id="sheetBody"></div></dialog>
     <div class="toast" id="toast" role="status"></div>`));
 
   const mark = a => {
-    S.lastRead = { s: sn, a, name: isAr() ? s.name : s.tname }; save();
     el.querySelectorAll('.ayah.sel').forEach(x => x.classList.remove('sel'));
     el.querySelector(`#a${a}`)?.classList.add('sel');
   };
@@ -199,23 +215,65 @@ export async function renderReader(el, sn = 1, an = 1) {
       if (v) { v.classList.add('playing'); v.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     },
     () => say(t('needInternet')), suraTitle(s));
-  el.querySelector('.qflow').addEventListener('click', e => {
-    const v = e.target.closest('.ayah'); if (!v) return;
-    mark(+v.dataset.a);
-    player.jump(+v.dataset.a);
-    say(`${t('saved')} · ${isAr() ? s.name : s.tname} ${num(v.dataset.a)}`);
-  });
-  // Pin the selected verse to the home page and the iPhone "آية" widget (text kept with it, so neither needs the Quran file).
-  const pinBtn = el.querySelector('#pin');
-  const selA = () => +(el.querySelector('.ayah.sel')?.dataset.a || an);
-  const pinLabel = () => { const p = S.pinnedVerse; pinBtn.textContent = t(p && p.s === sn && p.a === selA() ? 'unpinVerse' : 'pinVerse'); };
-  pinBtn.onclick = () => {
-    const a = selA(), p = S.pinnedVerse;
-    S.pinnedVerse = p && p.s === sn && p.a === a ? null : { s: sn, a, text: s.ayas[a - 1], name: s.name };
-    save(); pushNative(); pinLabel();
-    say(t(S.pinnedVerse ? 'pinnedDone' : 'unpinVerse'));
+
+  // Tapping an ayah opens three choices: tafsir, put it on the home screen, save my place here.
+  const sheet = el.querySelector('#ayahSheet'), sb = el.querySelector('#sheetBody');
+  const ref = a => `${suraTitle(s)} · ${t('ayah')} ${num(a)}`;
+  let req = 0;   // bumps on every sheet change, so a slow tafsir load can't overwrite a newer view
+  const menu = a => {
+    req++;
+    const p = S.pinnedVerse, b = S.bookmark;
+    const pinned = p && p.s === sn && p.a === a, marked = b && b.s === sn && b.a === a;
+    sb.innerHTML = `<h2>${esc(ref(a))}</h2>
+      <div class="card list">
+        <button class="row" data-do="tafsir"><span class="row-main"><b class="ui">${esc(t('tafsir'))}</b></span></button>
+        <button class="row" data-do="pin"><span class="row-main"><b class="ui">${esc(t(pinned ? 'unpinShort' : 'pinShort'))}</b></span></button>
+        <button class="row" data-do="mark"><span class="row-main"><b class="ui">${esc(t(marked ? 'unbookmark' : 'bookmark'))}</b></span></button>
+      </div>
+      <button class="btn ghost" data-do="close">${esc(t('close'))}</button>`;
+    sb.dataset.a = a;
   };
-  el.querySelector('.qflow').addEventListener('click', pinLabel);
+  const tafsir = async a => {
+    const my = ++req;
+    sb.innerHTML = `<h2>${esc(ref(a))}</h2><p class="loading">…</p>`;
+    let html;
+    try {
+      const row = (await loadTafsir()).suras[sn - 1];
+      const from = typeof row[a - 1] === 'number' ? row[a - 1] : a;
+      let to = from; while (typeof row[to] === 'number') to++;      // last ayah of the group
+      html = `${to > from ? `<p class="tf-group">${esc(t('tafsirOf'))} ${num(from)}–${num(to)}</p>` : ''}
+        <p class="tf-ayah" dir="rtl">${s.ayas.slice(from - 1, to).map((x, i) => `${esc(x)} <span class="ayah-no">&#x6DD;${arNum(from + i)}</span>`).join(' ')}</p>
+        <p class="tf-text" dir="rtl">${tafsirHTML(row[from - 1])}</p>`;
+    } catch { html = `<p>${esc(t('tafsirFail'))}</p>`; }
+    if (sheet.open && my === req)
+      sb.innerHTML = `<h2>${esc(t('tafsir'))} · ${esc(ref(a))}</h2><div class="tf">${html}</div>
+        <div class="tf-btns"><button class="btn ghost" data-do="menu">${esc(t('back'))}</button><button class="btn ghost" data-do="close">${esc(t('close'))}</button></div>`;
+  };
+  sb.addEventListener('click', e => {
+    const d = e.target.closest('[data-do]')?.dataset.do, a = +sb.dataset.a; if (!d) return;
+    if (d === 'close') return sheet.close();
+    if (d === 'menu') return menu(a);
+    if (d === 'tafsir') return tafsir(a);
+    if (d === 'pin') {
+      const p = S.pinnedVerse, on = !(p && p.s === sn && p.a === a);
+      S.pinnedVerse = on ? { s: sn, a, text: s.ayas[a - 1], name: s.name } : null;
+      save(); pushNative(); sheet.close(); say(t(on ? 'pinnedDone' : 'unpinVerse'));
+    }
+    if (d === 'mark') {
+      const b = S.bookmark, on = !(b && b.s === sn && b.a === a);
+      S.bookmark = on ? { s: sn, a, name: isAr() ? s.name : s.tname } : null;
+      if (on) S.lastRead = { s: sn, a, name: S.bookmark.name };
+      save();
+      el.querySelectorAll('.ayah.bm').forEach(x => x.classList.remove('bm'));
+      if (on) el.querySelector(`#a${a}`)?.classList.add('bm');
+      sheet.close(); say(t(on ? 'bookmarkDone' : 'bookmarkOff'));
+    }
+  });
+  const open = v => { const a = +v.dataset.a; mark(a); player.jump(a); menu(a); sheet.showModal(); };
+  el.querySelector('.qflow').addEventListener('click', e => { const v = e.target.closest('.ayah'); if (v) open(v); });
+  el.querySelector('.qflow').addEventListener('keydown', e => { const v = e.target.closest('.ayah'); if (v && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(v); } });
+  sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });   // tap outside closes
+  const selA = () => +(el.querySelector('.ayah.sel')?.dataset.a || an);
   const wall = el.querySelector('#wall');
   if (wall) wall.onclick = async e => {
     const b = e.currentTarget, a = selA();
@@ -227,7 +285,6 @@ export async function renderReader(el, sn = 1, an = 1) {
       if (r !== 'cancelled') say(t(r === 'downloaded' ? 'wallSaved' : 'wallShared'));
     } catch { say(t('wallFailed')); } finally { b.disabled = false; }
   };
-  requestAnimationFrame(pinLabel);
   if (an > 1) requestAnimationFrame(() => { const v = el.querySelector(`#a${an}`); v?.scrollIntoView({ block: 'center' }); v?.classList.add('sel'); });
   if (!S.lastRead || S.lastRead.s !== sn || an > 1) { S.lastRead = { s: sn, a: an, name: isAr() ? s.name : s.tname }; save(); }
   return player.stop;

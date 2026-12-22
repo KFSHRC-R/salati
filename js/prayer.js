@@ -132,7 +132,7 @@ export function renderHome(el) {
     const am = now < tt.dhuhr && hour >= 3;
     const azkarLabel = t(am ? 'morningAzkar' : 'eveningAzkar'), azKey = am ? 'azkarAM' : 'azkarPM';
     const doneBtn = (k, label) => `<button class="done-btn" data-goal="${k}" aria-pressed="${!!g[k]}"><span class="done-box" aria-hidden="true"></span>${esc(label)}</button>`;
-    const lr = S.lastRead;
+    const lr = S.bookmark || S.lastRead;   // a saved place wins over the last page opened
 
     el.replaceChildren(h(`
       <section class="hero rise">

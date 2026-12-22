@@ -5,7 +5,7 @@ import { prayerTimes, prayerName, nextPrayer, fmtTime, countdown, IC } from './p
 
 export function renderBedside(el) {
   S.bedside = true; save();
-  const lr = S.lastRead;
+  const lr = S.bookmark || S.lastRead;
   const btn = (href, icon, label) => `<a class="bed-btn" href="${href}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span>${esc(label)}</span></a>`;
   const draw = () => {
     const now = new Date(), tt = prayerTimes(now), nx = nextPrayer(now);

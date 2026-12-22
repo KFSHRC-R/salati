@@ -17,7 +17,7 @@ const DEFAULTS = {
   loc: null, locAuto: true, bedside: false, pinnedVerse: null,   // locAuto: follow GPS every time the app opens
   notify: { fajr: true, sunrise: false, dhuhr: true, asr: true, maghrib: true, isha: true },
   sound: 'makkah', before: 0, azkarRemind: true, kahfRemind: true, eidRemind: true, hadithRemind: true, tasbihRemind: true, duhaRemind: true, wirdRemind: true, witrRemind: true, qada: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
-  lastRead: null, khatma: null, reciter: 'Alafasy_128kbps',
+  lastRead: null, bookmark: null, khatma: null, reciter: 'Alafasy_128kbps',
   tasbih: { phrase: 0, target: 33, count: 0, laps: 0, days: {} },
   goals: {}, custom: []
 };
@@ -128,6 +128,12 @@ const T = {
   pinVerse: ['ثبّت الآية المحددة في الشاشة الرئيسية', 'Pin the selected verse to the home screen'],
   unpinVerse: ['أزل الآية من الشاشة الرئيسية', 'Remove the verse from the home screen'],
   pinnedDone: ['ثُبّتت الآية في الشاشة الرئيسية', 'Verse pinned to the home screen'],
+  tafsir: ['التفسير الميسر', 'Tafsir al-Muyassar (Arabic)'], tafsirOf: ['تفسير الآيات', 'Tafsir of verses'],
+  signLang: ['تفسير السورة بلغة الإشارة', 'Surah tafsir in sign language (Arabic)'],
+  tafsirFail: ['تعذّر فتح التفسير. تأكد من اتصال الإنترنت.', 'Could not open the tafsir. Check your internet connection.'],
+  pinShort: ['ضعها في الشاشة الرئيسية', 'Put it on the home screen'], unpinShort: ['أزلها من الشاشة الرئيسية', 'Remove it from the home screen'],
+  bookmark: ['احفظ موضعي لأكمل من هنا', 'Save my place here'], unbookmark: ['أزل علامة الموضع', 'Remove my saved place'],
+  bookmarkDone: ['حُفظ موضعك، تكمل من هنا', 'Place saved. You will continue from here'], bookmarkOff: ['أُزيلت علامة الموضع', 'Saved place removed'],
   wallpaper: ['صورة الآية المحددة لخلفية الهاتف', 'Picture of the selected verse for your phone wallpaper'],
   wallShared: ['بعد «حفظ الصورة» اجعلها خلفية من إعدادات الهاتف', 'After “Save Image”, set it as wallpaper in your phone settings'],
   wallSaved: ['حُفظت الصورة، اجعلها خلفية من إعدادات الجهاز', 'Picture saved. Set it as wallpaper in your device settings'],
