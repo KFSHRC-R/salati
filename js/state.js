@@ -16,7 +16,7 @@ const DEFAULTS = {
   lang: 'ar', theme: 'auto', bg: 'paper', scale: 1,
   loc: null, locAuto: true, bedside: false, pinnedVerse: null,   // locAuto: follow GPS every time the app opens
   notify: { fajr: true, sunrise: false, dhuhr: true, asr: true, maghrib: true, isha: true },
-  sound: 'makkah', before: 0, azkarRemind: true, kahfRemind: true, eidRemind: true, hadithRemind: true, tasbihRemind: true, duhaRemind: true, wirdRemind: true, witrRemind: true, mulkRemind: true, qada: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
+  sound: 'makkah', before: 0, azkarRemind: true, kahfRemind: true, eidRemind: true, hadithRemind: true, tasbihRemind: true, duhaRemind: true, wirdRemind: true, witrRemind: true, mulkRemind: true, fastRemind: true, qada: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
   lastRead: null, bookmark: null, khatma: null, reciter: 'Alafasy_128kbps',
   tasbih: { phrase: 0, target: 33, count: 0, laps: 0, days: {} },
   goals: {}, custom: []
@@ -27,7 +27,7 @@ try { saved = JSON.parse(localStorage.getItem('salati') || '{}'); } catch { save
 export const S = { ...structuredClone(DEFAULTS), ...saved };
 export const save = () => localStorage.setItem('salati', JSON.stringify(S));
 // Every reminder that has its own on/off switch in Settings (adhan per prayer is S.notify).
-export const REMINDERS = ['azkarRemind', 'hadithRemind', 'tasbihRemind', 'duhaRemind', 'wirdRemind', 'witrRemind', 'mulkRemind', 'kahfRemind', 'eidRemind'];
+export const REMINDERS = ['azkarRemind', 'hadithRemind', 'tasbihRemind', 'duhaRemind', 'wirdRemind', 'witrRemind', 'mulkRemind', 'fastRemind', 'kahfRemind', 'eidRemind'];
 if ('worshipRemind' in S) { if (!S.worshipRemind) S.duhaRemind = S.wirdRemind = S.witrRemind = false; delete S.worshipRemind; }   // one switch became three (Dec 2026)
 
 // Adhan sounds: www/audio/<id>.mp3 (full), www/<id>.caf + android res/raw/<id>.wav (alert clip under 30 s)
@@ -146,6 +146,19 @@ const T = {
   duhaTitle: ['صلاة الضحى', 'Duha prayer'], duhaBody: ['دخل وقت صلاة الضحى، وأقلّها ركعتان', 'Duha prayer time has begun; the least is two rak‘ahs'],
   wirdTitle: ['وردك من القرآن', 'Your Quran reading'], wirdBody: ['اقرأ وردك اليومي من القرآن الكريم', 'Read your daily portion of the Quran'],
   mulkRemind: ['سورة الملك قبل النوم (بعد العشاء بساعة ونصف)', 'Surat Al-Mulk before sleep (90 min after Isha)'],
+  fastRemind: ['إشعار صيام التطوع قبله بيوم (بعد العشاء): الاثنين والخميس، الأيام البيض، عرفة، عاشوراء، ست شوال', 'Sunnah fast notification the day before (after Isha): Mon & Thu, White Days, Arafah, Ashura, six of Shawwal'],
+  fastMon: ['غدًا الاثنين: يُسنّ صيامه', 'Tomorrow is Monday: a sunnah fast'], fastThu: ['غدًا الخميس: يُسنّ صيامه', 'Tomorrow is Thursday: a sunnah fast'],
+  fastBody: ['«تُعْرَضُ الأَعْمَالُ يَوْمَ الاِثْنَيْنِ وَالْخَمِيسِ فَأُحِبُّ أَنْ يُعْرَضَ عَمَلِي وَأَنَا صَائِمٌ» رواه الترمذي (747)', 'Deeds are presented on Monday and Thursday, and I love that my deeds be presented while I am fasting. (al-Tirmidhi 747)'],
+  fastArafah: ['غدًا يوم عرفة: يُسنّ صيامه لغير الحاج', 'Tomorrow is the Day of Arafah: a sunnah fast (for those not on Hajj)'],
+  fastArafahB: ['«صِيَامُ يَوْمِ عَرَفَةَ أَحْتَسِبُ عَلَى اللَّهِ أَنْ يُكَفِّرَ السَّنَةَ الَّتِي قَبْلَهُ وَالسَّنَةَ الَّتِي بَعْدَهُ» رواه مسلم (1162)', 'Fasting the Day of Arafah, I hope from Allah, expiates the year before and the year after. (Muslim 1162)'],
+  fastTasua: ['غدًا التاسع من محرم (تاسوعاء): يُسنّ صيامه مع عاشوراء', 'Tomorrow is 9 Muharram: fast it with Ashura'],
+  fastTasuaB: ['«لَئِنْ بَقِيتُ إِلَى قَابِلٍ لأَصُومَنَّ التَّاسِعَ» رواه مسلم (1134)', 'If I live until next year, I will fast the ninth. (Muslim 1134)'],
+  fastAshura: ['غدًا يوم عاشوراء: يُسنّ صيامه', 'Tomorrow is Ashura: a sunnah fast'],
+  fastAshuraB: ['«وَصِيَامُ يَوْمِ عَاشُورَاءَ أَحْتَسِبُ عَلَى اللَّهِ أَنْ يُكَفِّرَ السَّنَةَ الَّتِي قَبْلَهُ» رواه مسلم (1162)', 'Fasting Ashura, I hope from Allah, expiates the year before. (Muslim 1162)'],
+  fastShawwal: ['من غدٍ يبدأ صيام الست من شوال', 'From tomorrow you can fast the six days of Shawwal'],
+  fastShawwalB: ['«مَنْ صَامَ رَمَضَانَ ثُمَّ أَتْبَعَهُ سِتًّا مِنْ شَوَّالٍ كَانَ كَصِيَامِ الدَّهْرِ» رواه مسلم (1164)', 'Whoever fasts Ramadan and follows it with six days of Shawwal, it is like fasting for a lifetime. (Muslim 1164)'],
+  fastBid: ['من غدٍ الأيام البيض: ١٣ و١٤ و١٥', 'From tomorrow: the White Days (13th, 14th, 15th)'],
+  fastBidB: ['«إِذَا صُمْتَ شَيْئًا مِنَ الشَّهْرِ فَصُمْ ثَلاَثَ عَشْرَةَ وَأَرْبَعَ عَشْرَةَ وَخَمْسَ عَشْرَةَ» رواه النسائي (2424)', 'If you fast some of the month, fast the 13th, 14th and 15th. (al-Nasa\'i 2424)'],
   mulkTitle: ['قبل النوم: سورة الملك', 'Before sleep: Surat Al-Mulk'], mulkBody: ['اضغط لتستمع إليها', 'Tap to listen'],
   witrTitle: ['صلاة الوتر', 'Witr prayer'], witrBody: ['لا تنسَ صلاة الوتر، ووقتها من بعد العشاء إلى الفجر', 'Do not forget Witr; its time is from after Isha until Fajr'],
   azkarRemind: ['تذكير الأذكار (الصباح بعد الفجر، والمساء بعد العصر)', 'Azkar reminders (morning after Fajr, evening after Asr)'],

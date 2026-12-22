@@ -2,7 +2,7 @@
 // Core files are saved on install; anything else from this site (stories, recitation timing, audio) is saved the first time it opens.
 // Each visit serves the saved copy at once and fetches a fresh one for next time.
 // shortcut: CORE is a fixed list; when a file is added to js/, css/ or fonts/ add it here and bump V.
-const V = 'salati-7';
+const V = 'salati-8';
 const CORE = [
 "./",
 "index.html",

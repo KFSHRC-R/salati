@@ -10,7 +10,7 @@ const SIGNS = [
   { c: '\u06DA', n: 'ج', ar: 'علامة الوقف الجائز جوازًا مستوي الطرفين.', why: 'يجوز الوقف ويجوز الوصل، ولا يفضل أحدهما على الآخر.', en: 'Stopping and joining are equally fine.', ex: [[18, 13]] },
   { c: '\u06D6', n: 'صلى', ar: 'علامة الوقف الجائز مع كون الوصل أولى.', why: 'يجوز الوقف، والوصل أفضل.', en: 'You may stop, but joining is better.', ex: [[20, 46]] },
   { c: '\u06D7', n: 'قلى', ar: 'علامة الوقف الجائز مع كون الوقف أولى.', why: 'يجوز الوصل، والوقف أفضل.', en: 'You may join, but stopping is better.', ex: [[13, 11]] },
-  { c: '\u06DB', n: '∴', ar: 'علامة تعانق الوقف، بحيث إذا وقف على أحد الموضعين لا يصح الوقف على الآخر.', why: 'تأتي النقاط الثلاث مرتين متقاربتين: قف عند إحداهما فقط.', en: 'Paired dots: stop at one of the two places, not both.', ex: [[2, 2]] },
+  { c: '\u06DB', n: 'ۛ ۛ', ar: 'علامة تعانق الوقف، بحيث إذا وقف على أحد الموضعين لا يصح الوقف على الآخر.', why: 'تأتي النقاط الثلاث مرتين متقاربتين: قف عند إحداهما فقط.', en: 'Paired dots: stop at one of the two places, not both.', ex: [[2, 2]] },
   { c: '\u06DC', n: 'س', ar: 'علامة السكت.', why: 'سكتة يسيرة بلا تنفس مقدارها حركتان، وهي واجبة لحفص في أربعة مواضع:', en: 'A brief pause without taking a breath. Hafs pauses here in four places:', ex: [[18, 1], [36, 52], [75, 27], [83, 14]] },
 ];
 

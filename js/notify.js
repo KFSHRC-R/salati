@@ -35,6 +35,20 @@ async function makeChannels() {
 }
 
 // Every alert for the next DAYS days, soonest first.
+// Which sunnah fast falls on this day, if any (most specific first). Never on Ramadan, Eid al-Fitr or 10-13 Dhul-Hijjah.
+// Hadith texts checked on sunnah.com: Muslim 1162, 1134, 1164; al-Nasa'i 2424; al-Tirmidhi 747.
+export function sunnahFast(d) {
+  const h = hijri(d), wd = d.getDay();
+  if (h.m === 9 || (h.m === 10 && h.d === 1) || (h.m === 12 && h.d >= 10 && h.d <= 13)) return null;
+  if (h.m === 12 && h.d === 9) return { title: 'fastArafah', body: 'fastArafahB' };
+  if (h.m === 1 && h.d === 9) return { title: 'fastTasua', body: 'fastTasuaB' };
+  if (h.m === 1 && h.d === 10) return { title: 'fastAshura', body: 'fastAshuraB' };
+  if (h.m === 10 && h.d === 2) return { title: 'fastShawwal', body: 'fastShawwalB' };
+  if (h.d === 13) return { title: 'fastBid', body: 'fastBidB' };
+  if (wd === 1 || wd === 4) return { title: wd === 1 ? 'fastMon' : 'fastThu', body: 'fastBody' };
+  return null;
+}
+
 export function upcoming(now = new Date()) {
   const list = [];
   for (let d = 0; d < DAYS; d++) {
@@ -65,6 +79,11 @@ export function upcoming(now = new Date()) {
     if (S.tasbihRemind) list.push({ at: new Date(+tt.dhuhr + 40 * MIN), kind: 'reminder', w: 1, title: t('tasbihTitle'), body: t('tasbihBody'), go: '#/tasbih' });
     if (S.duhaRemind) list.push({ at: new Date(+tt.sunrise + 30 * MIN), kind: 'reminder', w: 1, title: t('duhaTitle'), body: t('duhaBody') });
     if (S.wirdRemind) list.push({ at: new Date(+tt.maghrib + 20 * MIN), kind: 'reminder', w: 1, title: t('wirdTitle'), body: t('wirdBody'), go: '#/quran' });
+    if (S.fastRemind) {   // sunnah fasts: one reminder the evening before (after Isha); Hijri dates are Umm al-Qura estimates
+      const next = new Date(day); next.setDate(next.getDate() + 1);
+      const f = sunnahFast(next);
+      if (f) list.push({ at: new Date(+tt.isha + 30 * MIN), kind: 'reminder', w: 1, title: t(f.title), body: t(f.body) });
+    }
     if (S.mulkRemind) list.push({ at: new Date(+tt.isha + 90 * MIN), kind: 'reminder', w: 1, title: t('mulkTitle'), body: t('mulkBody'), go: '#/read/67/1/play' });
     if (S.witrRemind) list.push({ at: new Date(+tt.isha + 60 * MIN), kind: 'reminder', w: 1, title: t('witrTitle'), body: t('witrBody') });
   }
