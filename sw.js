@@ -2,7 +2,7 @@
 // Core files are saved on install; anything else from this site (stories, recitation timing, audio) is saved the first time it opens.
 // Each visit serves the saved copy at once and fetches a fresh one for next time.
 // shortcut: CORE is a fixed list; when a file is added to js/, css/ or fonts/ add it here and bump V.
-const V = 'salati-5';
+const V = 'salati-7';
 const CORE = [
 "./",
 "index.html",
@@ -11,6 +11,7 @@ const CORE = [
 "js/app.js",
 "js/azkar.js",
 "js/bedside.js",
+"js/guides.js",
 "js/notify.js",
 "js/offline.js",
 "js/prayer.js",
@@ -25,6 +26,7 @@ const CORE = [
 "js/tasbih.js",
 "js/times-core.js",
 "js/tools.js",
+"js/waqf.js",
 "js/wmm.js",
 "fonts/29LTBukraVF.woff2",
 "fonts/amiri-quran-1.woff2",
@@ -37,7 +39,8 @@ const CORE = [
 "vendor/adhan.umd.min.js",
 "data/quran.json",
 "data/azkar.json",
-"data/hadith.json"
+"data/hadith.json",
+"data/guides.json"
 ];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));

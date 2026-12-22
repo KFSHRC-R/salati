@@ -163,7 +163,7 @@ function khatma(body) {
 }
 
 // ----- Reader -----
-export async function renderReader(el, sn = 1, an = 1) {
+export async function renderReader(el, sn = 1, an = 1, play = '') {
   el.replaceChildren(h(`<div class="loading">…</div>`));
   await loadQuran();
   sn = Math.min(114, Math.max(1, +sn || 1));
@@ -188,6 +188,7 @@ export async function renderReader(el, sn = 1, an = 1) {
       ${sn !== 1 && sn !== 9 ? `<p class="basmala">${esc(Q.suras[0].ayas[0])}</p>` : ''}
       <p class="qflow">${verses}</p>
     </article>
+    <a class="btn ghost wide" href="#/waqf">${esc(t('waqf'))}</a>
     ${SIGN[sn] ? `<a class="btn ghost wide" href="${SIGN[sn]}" target="_blank" rel="noopener">${esc(t('signLang'))}</a>` : ''}
     ${canSaveWallpaper() ? `<button class="btn ghost wide" id="wall">${esc(t('wallpaper'))}</button>` : ''}
     <nav class="reader-nav">
@@ -215,6 +216,8 @@ export async function renderReader(el, sn = 1, an = 1) {
       if (v) { v.classList.add('playing'); v.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     },
     () => say(t('needInternet')), suraTitle(s));
+  // Opened from the Al-Mulk reminder: start the recitation at once (if the system blocks sound without a tap, the play button stays ready).
+  if (play === 'play') { history.replaceState(null, '', `#/read/${sn}/${an}`); el.querySelector('.player #pp')?.click(); }
 
   // Tapping an ayah opens three choices: tafsir, put it on the home screen, save my place here.
   const sheet = el.querySelector('#ayahSheet'), sb = el.querySelector('#sheetBody');

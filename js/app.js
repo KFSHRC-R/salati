@@ -10,6 +10,8 @@ import { renderQisas } from './qisas.js';
 import { renderSickPrayer } from './sickprayer.js';
 import { renderBedside } from './bedside.js';
 import { renderSawm } from './sawm.js';
+import { renderWaqf } from './waqf.js';
+import { renderGuides } from './guides.js';
 
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
 
@@ -61,7 +63,7 @@ function drawNav() {
     `<a href="#/${k}" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${esc(t(k))}</span></a>`).join('');
   markNav();
 }
-const SECTION = { home: 'home', quran: 'quran', read: 'quran', azkar: 'azkar', sick: 'azkar', sickprayer: 'azkar', sawm: 'azkar', ruqya: 'azkar', qibla: 'qibla' };
+const SECTION = { home: 'home', quran: 'quran', read: 'quran', azkar: 'azkar', sick: 'azkar', sickprayer: 'azkar', sawm: 'azkar', ruqya: 'azkar', waqf: 'quran', qibla: 'qibla' };
 function markNav() {
   const name = location.hash.replace(/^#\/?/, '').split('/')[0] || 'home';
   const sec = SECTION[name] || 'more';
@@ -71,7 +73,7 @@ function markNav() {
 const ROUTES = {
   home: renderHome, quran: renderQuran, read: renderReader, azkar: (el, id) => (id ? renderChapter(el, id) : renderAzkar(el)),
   sick: renderSick, sickprayer: renderSickPrayer, ruqya: renderRuqya, qibla: renderQibla, more: renderMore, tasbih: renderTasbih, goals: renderGoals, qada: renderQada,
-  calendar: renderCalendar, qisas: renderQisas, settings: renderSettings, about: renderAbout, bedside: renderBedside, sawm: renderSawm
+  calendar: renderCalendar, qisas: renderQisas, settings: renderSettings, about: renderAbout, bedside: renderBedside, sawm: renderSawm, waqf: renderWaqf, guides: renderGuides
 };
 let cleanup;
 async function route() {

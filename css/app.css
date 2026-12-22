@@ -480,6 +480,12 @@ select { border: 1px solid var(--line); background: var(--card); border-radius: 
 .guide .rules { padding-inline-start: 1.4rem; margin: .3rem 0 1rem; list-style: arabic-indic; }
 .guide .rules li { margin-bottom: .55rem; }
 .guide .rules li::marker { color: var(--gold); font-weight: 800; }
+.waqf .ch-head { display: flex; align-items: center; gap: .6rem; }
+.waqf .wbig { flex: none; min-width: 2.6rem; height: 2.6rem; padding: 0 .5rem; border-radius: 99px; display: grid; place-items: center; background: var(--gold); color: #1a1405; font-size: 1.05rem; }
+.waqf .wex { font-family: var(--quran, inherit); font-size: 1.15rem; margin: .4rem 0; }
+.waqf .wex small { color: var(--ink-2); font-size: .8rem; }
+.waqf .wsig { color: var(--gold); font-size: 1.3em; }
+.guide .gq { font-family: var(--quran, inherit); font-size: 1.1em; }
 .guide .sign { text-align: end; color: var(--ink-2); font-size: .9rem; }
 
 /* Missed prayers */

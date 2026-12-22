@@ -243,6 +243,7 @@ export function mosquesUrl() {
 
 // ----- More -----
 const ICON = {
+  guides: '<circle cx="5.5" cy="6.5" r="1.2"/><circle cx="5.5" cy="12" r="1.2"/><circle cx="5.5" cy="17.5" r="1.2"/><path d="M10 6.5h9M10 12h9M10 17.5h9"/>',
   tasbih: '<circle cx="12" cy="5" r="2"/><circle cx="17.5" cy="8" r="2"/><circle cx="18" cy="14" r="2"/><circle cx="6.5" cy="8" r="2"/><circle cx="6" cy="14" r="2"/><path d="M12 17v4M10 21h4"/>',
   goals: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
   calendar: '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/><path d="M15.5 15.5a2.5 2.5 0 1 1-1.3-3.3 2 2 0 0 0 1.3 3.3z"/>',
@@ -273,8 +274,8 @@ export function renderQada(el) {
   draw();
 }
 export function renderMore(el) {
-  const items = [['qisas', '#/qisas'], ['tasbih', '#/tasbih'], ['goals', '#/goals'], ['calendar', '#/calendar'], ['mosques', mosquesUrl()],
-    ['qada', '#/qada', 'goals'], ['sickPrayer', '#/sickprayer', 'sick'], ['sawmGuide', '#/sawm', 'sick'], ['sickDuaa', '#/sick', 'sick'], ['ruqya', '#/ruqya'], ['settings', '#/settings'], ['about', '#/about']];
+  const items = [['guides', '#/guides'], ['qisas', '#/qisas'], ['tasbih', '#/tasbih'], ['goals', '#/goals'], ['calendar', '#/calendar'], ['mosques', mosquesUrl()],
+    ['qada', '#/qada', 'goals'], ['sickPrayer', '#/sickprayer', 'sick'], ['sawmGuide', '#/sawm', 'sick'], ['sickDuaa', '#/sick', 'sick'], ['ruqya', '#/ruqya'], ['waqf', '#/waqf', 'ruqya'], ['settings', '#/settings'], ['about', '#/about']];
   el.replaceChildren(h(`<header class="page-head rise"><h1>${esc(t('more'))}</h1></header>
     <section class="more-grid rise">${items.map(([k, href, ic], i) => `<a class="more-item" href="${href}" style="--d:${i * 0.4}" ${href.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>
       <svg viewBox="0 0 24 24" aria-hidden="true">${ICON[ic || k]}</svg><b>${esc(t(k))}</b>${k === 'mosques' ? `<small>${esc(t('mosquesNote'))}</small>` : ''}</a>`).join('')}</section>`));

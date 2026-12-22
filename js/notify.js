@@ -65,6 +65,7 @@ export function upcoming(now = new Date()) {
     if (S.tasbihRemind) list.push({ at: new Date(+tt.dhuhr + 40 * MIN), kind: 'reminder', w: 1, title: t('tasbihTitle'), body: t('tasbihBody'), go: '#/tasbih' });
     if (S.duhaRemind) list.push({ at: new Date(+tt.sunrise + 30 * MIN), kind: 'reminder', w: 1, title: t('duhaTitle'), body: t('duhaBody') });
     if (S.wirdRemind) list.push({ at: new Date(+tt.maghrib + 20 * MIN), kind: 'reminder', w: 1, title: t('wirdTitle'), body: t('wirdBody'), go: '#/quran' });
+    if (S.mulkRemind) list.push({ at: new Date(+tt.isha + 90 * MIN), kind: 'reminder', w: 1, title: t('mulkTitle'), body: t('mulkBody'), go: '#/read/67/1/play' });
     if (S.witrRemind) list.push({ at: new Date(+tt.isha + 60 * MIN), kind: 'reminder', w: 1, title: t('witrTitle'), body: t('witrBody') });
   }
   return list.filter(n => n.at > now).sort((a, b) => a.at - b.at).slice(0, MAX);

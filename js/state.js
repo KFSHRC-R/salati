@@ -16,7 +16,7 @@ const DEFAULTS = {
   lang: 'ar', theme: 'auto', bg: 'paper', scale: 1,
   loc: null, locAuto: true, bedside: false, pinnedVerse: null,   // locAuto: follow GPS every time the app opens
   notify: { fajr: true, sunrise: false, dhuhr: true, asr: true, maghrib: true, isha: true },
-  sound: 'makkah', before: 0, azkarRemind: true, kahfRemind: true, eidRemind: true, hadithRemind: true, tasbihRemind: true, duhaRemind: true, wirdRemind: true, witrRemind: true, qada: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
+  sound: 'makkah', before: 0, azkarRemind: true, kahfRemind: true, eidRemind: true, hadithRemind: true, tasbihRemind: true, duhaRemind: true, wirdRemind: true, witrRemind: true, mulkRemind: true, qada: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
   lastRead: null, bookmark: null, khatma: null, reciter: 'Alafasy_128kbps',
   tasbih: { phrase: 0, target: 33, count: 0, laps: 0, days: {} },
   goals: {}, custom: []
@@ -27,7 +27,7 @@ try { saved = JSON.parse(localStorage.getItem('salati') || '{}'); } catch { save
 export const S = { ...structuredClone(DEFAULTS), ...saved };
 export const save = () => localStorage.setItem('salati', JSON.stringify(S));
 // Every reminder that has its own on/off switch in Settings (adhan per prayer is S.notify).
-export const REMINDERS = ['azkarRemind', 'hadithRemind', 'tasbihRemind', 'duhaRemind', 'wirdRemind', 'witrRemind', 'kahfRemind', 'eidRemind'];
+export const REMINDERS = ['azkarRemind', 'hadithRemind', 'tasbihRemind', 'duhaRemind', 'wirdRemind', 'witrRemind', 'mulkRemind', 'kahfRemind', 'eidRemind'];
 if ('worshipRemind' in S) { if (!S.worshipRemind) S.duhaRemind = S.wirdRemind = S.witrRemind = false; delete S.worshipRemind; }   // one switch became three (Dec 2026)
 
 // Adhan sounds: www/audio/<id>.mp3 (full), www/<id>.caf + android res/raw/<id>.wav (alert clip under 30 s)
@@ -129,6 +129,8 @@ const T = {
   unpinVerse: ['أزل الآية من الشاشة الرئيسية', 'Remove the verse from the home screen'],
   pinnedDone: ['ثُبّتت الآية في الشاشة الرئيسية', 'Verse pinned to the home screen'],
   tafsir: ['التفسير الميسر', 'Tafsir al-Muyassar (Arabic)'], tafsirOf: ['تفسير الآيات', 'Tafsir of verses'],
+  waqf: ['رموز الوقف', 'Pause signs (waqf)'],
+  guides: ['خطوة بخطوة', 'Step by step'], guidesNote: ['بنص كلام العلماء من كتبهم. للتفصيل أو لحالتك الخاصة اسأل أهل العلم.', "In the scholars' own words (Arabic). For details or your own case, ask a scholar."],
   signLang: ['تفسير السورة بلغة الإشارة', 'Surah tafsir in sign language (Arabic)'],
   tafsirFail: ['تعذّر فتح التفسير. تأكد من اتصال الإنترنت.', 'Could not open the tafsir. Check your internet connection.'],
   pinShort: ['ضعها في الشاشة الرئيسية', 'Put it on the home screen'], unpinShort: ['أزلها من الشاشة الرئيسية', 'Remove it from the home screen'],
@@ -143,6 +145,8 @@ const T = {
   manageNote: ['اختر ما يصلك من تنبيهات، وأوقف ما لا تريده.', 'Choose which alerts you get and turn off the rest.'],
   duhaTitle: ['صلاة الضحى', 'Duha prayer'], duhaBody: ['دخل وقت صلاة الضحى، وأقلّها ركعتان', 'Duha prayer time has begun; the least is two rak‘ahs'],
   wirdTitle: ['وردك من القرآن', 'Your Quran reading'], wirdBody: ['اقرأ وردك اليومي من القرآن الكريم', 'Read your daily portion of the Quran'],
+  mulkRemind: ['سورة الملك قبل النوم (بعد العشاء بساعة ونصف)', 'Surat Al-Mulk before sleep (90 min after Isha)'],
+  mulkTitle: ['قبل النوم: سورة الملك', 'Before sleep: Surat Al-Mulk'], mulkBody: ['اضغط لتستمع إليها', 'Tap to listen'],
   witrTitle: ['صلاة الوتر', 'Witr prayer'], witrBody: ['لا تنسَ صلاة الوتر، ووقتها من بعد العشاء إلى الفجر', 'Do not forget Witr; its time is from after Isha until Fajr'],
   azkarRemind: ['تذكير الأذكار (الصباح بعد الفجر، والمساء بعد العصر)', 'Azkar reminders (morning after Fajr, evening after Asr)'],
   testNotif: ['جرّب تنبيهًا بعد 5 ثوانٍ', 'Send a test alert in 5 seconds'], notifOn: ['التنبيهات مفعّلة', 'Notifications are on'],

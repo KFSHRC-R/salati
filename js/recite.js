@@ -137,7 +137,7 @@ export function attachPlayer(el, sn, count, startAt, onAyah, onError, title = ''
     audio.src = ready(src());
     onAyah(a);
     if (!basmala) keep(sn, a);
-    audio.play().catch(err => { if (err.name !== 'AbortError') fail(); });
+    audio.play().catch(err => { if (err.name === 'NotAllowedError') stop(); else if (err.name !== 'AbortError') fail(); });
     preloadNext();
   }
   function start(from) {
@@ -156,7 +156,7 @@ export function attachPlayer(el, sn, count, startAt, onAyah, onError, title = ''
       };
       const loaded = timingNow();
       if (loaded) setPosition(loaded);
-      audio.play().catch(err => { if (err.name !== 'AbortError') fail(); });
+      audio.play().catch(err => { if (err.name === 'NotAllowedError') stop(); else if (err.name !== 'AbortError') fail(); });
       if (!loaded) timing().then(setPosition).catch(fail);
       return;
     }
