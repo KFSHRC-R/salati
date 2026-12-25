@@ -71,7 +71,8 @@ const ahead = new Map();   // remote url -> blob url (or a pending promise)
 function prefetch(u) {
   if (!/^https?:/.test(u) || ahead.has(u)) return;
   ahead.set(u, fetch(u).then(r => r.ok ? r.blob() : null).then(b => { if (b && ahead.has(u)) ahead.set(u, URL.createObjectURL(b)); else ahead.delete(u); }).catch(() => ahead.delete(u)));
-  for (const [k, v] of ahead) if (ahead.size > 4 && k !== u) { if (typeof v === 'string') URL.revokeObjectURL(v); ahead.delete(k); }
+  // Never drop the verse that is playing now: revoking its blob stops the sound mid-verse.
+  for (const [k, v] of ahead) if (ahead.size > 4 && k !== u && v !== audio.src) { if (typeof v === 'string') URL.revokeObjectURL(v); ahead.delete(k); }
 }
 const ready = u => { const v = ahead.get(u); return typeof v === 'string' ? v : u; };
 let autoStart = 0;

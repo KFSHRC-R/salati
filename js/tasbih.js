@@ -51,7 +51,21 @@ function startVoice(getKey, onSay, onFail) {
     if (n > seen) { onSay(n - seen); seen = n; }
   };
   if (SR) {
-    const go = () => { seen = 0; SR.start({ language: 'ar-SA', partialResults: true, popup: false, maxResults: 1 }).catch(() => { if (on && !started) { on = false; onFail(); } }); };   // first start failing = no voice counting
+    // The plugin restarts are fragile: Android never resolves stop() and ends a session on silence with no
+    // 'stopped' event; iOS can reject start() while the old session winds down. So: retry failed starts,
+    // and a watchdog restarts listening whenever the plugin says it is no longer listening.
+    let fails = 0, pending = null, watch = null, lastGo = 0;
+    const go = () => {
+      pending = null;
+      if (!on) return;
+      seen = 0; lastGo = Date.now();
+      SR.start({ language: 'ar-SA', partialResults: true, popup: false, maxResults: 1 })
+        .then(() => { fails = 0; })
+        .catch(() => { if (!on) return; if (++fails >= (started ? 8 : 2)) { stop(); onFail(); } else restart(500); });
+    };
+    // Wait a little after a session ends: Android sends its final words after 'stopped', and they belong to the old count.
+    const restart = (ms = 700) => { if (on && !pending) pending = setTimeout(go, ms); };
+    const stop = () => { on = false; clearTimeout(pending); clearInterval(watch); stopping = Promise.race([SR.stop(), new Promise(r => setTimeout(r, 800))]).catch(() => {}).then(() => SR.removeAllListeners()).catch(() => {}); };
     (async () => {
       try {
         await stopping;   // a previous session must finish stopping before a new one starts
@@ -59,19 +73,21 @@ function startVoice(getKey, onSay, onFail) {
         if (p.speechRecognition !== 'granted' || !(await SR.available()).available) throw 0;
         await SR.removeAllListeners();
         SR.addListener('partialResults', d => { started = true; if (on) heard(d.matches?.[0] || ''); });
-        SR.addListener('listeningState', d => { if (d.status === 'started') started = true; if (on && d.status === 'stopped') setTimeout(() => on && go(), 250); }); // keeps listening after a pause
+        SR.addListener('listeningState', d => { if (d.status === 'started') started = true; if (on && d.status === 'stopped') restart(); }); // keeps listening after a pause
         go();
-      } catch { on = false; onFail(); }
+        watch = setInterval(() => { if (on && !pending && Date.now() - lastGo > 2500) SR.isListening().then(s => { if (!s.listening) restart(); }).catch(() => {}); }, 1500);
+      } catch { if (on) { stop(); onFail(); } }
     })();
-    return () => { on = false; stopping = SR.stop().catch(() => {}).then(() => SR.removeAllListeners()).catch(() => {}); };
+    return stop;
   }
   const W = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!W) { onFail(); return () => {}; }
   const rec = new W();
-  rec.lang = 'ar-SA'; rec.continuous = true; rec.interimResults = true;
+  // One utterance per session: Chrome on Android repeats earlier results in continuous mode, which over-counts.
+  rec.lang = 'ar-SA'; rec.continuous = false; rec.interimResults = true;
   rec.onresult = e => heard([...e.results].map(r => r[0].transcript).join(' '));
   rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { on = false; onFail(); } };
-  rec.onend = () => { if (on) { seen = 0; try { rec.start(); } catch {} } };
+  rec.onend = () => { if (!on) return; seen = 0; try { rec.start(); } catch { setTimeout(() => { if (on) try { rec.start(); } catch { on = false; onFail(); } }, 400); } };
   try { rec.start(); } catch { onFail(); }
   return () => { on = false; rec.abort(); };
 }
