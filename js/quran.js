@@ -219,7 +219,7 @@ export async function renderReader(el, sn = 1, an = 1, play = '') {
   // Opened from the Al-Mulk reminder: start the recitation at once (if the system blocks sound without a tap, the play button stays ready).
   if (play === 'play') { history.replaceState(null, '', `#/read/${sn}/${an}`); el.querySelector('.player #pp')?.click(); }
 
-  // Tapping an ayah opens three choices: tafsir, put it on the home screen, save my place here.
+  // Tapping an ayah opens the choices: tafsir, put it on the home screen, a wallpaper picture, save my place here.
   const sheet = el.querySelector('#ayahSheet'), sb = el.querySelector('#sheetBody');
   const ref = a => `${suraTitle(s)} · ${t('ayah')} ${num(a)}`;
   let req = 0;   // bumps on every sheet change, so a slow tafsir load can't overwrite a newer view
@@ -231,6 +231,7 @@ export async function renderReader(el, sn = 1, an = 1, play = '') {
       <div class="card list">
         <button class="row" data-do="tafsir"><span class="row-main"><b class="ui">${esc(t('tafsir'))}</b></span></button>
         <button class="row" data-do="pin"><span class="row-main"><b class="ui">${esc(t(pinned ? 'unpinShort' : 'pinShort'))}</b></span></button>
+        ${canSaveWallpaper() ? `<button class="row" data-do="pic"><span class="row-main"><b class="ui">${esc(t('picShort'))}</b></span></button>` : ''}
         <button class="row" data-do="mark"><span class="row-main"><b class="ui">${esc(t(marked ? 'unbookmark' : 'bookmark'))}</b></span></button>
       </div>
       <button class="btn ghost" data-do="close">${esc(t('close'))}</button>`;
@@ -252,11 +253,22 @@ export async function renderReader(el, sn = 1, an = 1, play = '') {
       sb.innerHTML = `<h2>${esc(t('tafsir'))} · ${esc(ref(a))}</h2><div class="tf">${html}</div>
         <div class="tf-btns"><button class="btn ghost" data-do="menu">${esc(t('back'))}</button><button class="btn ghost" data-do="close">${esc(t('close'))}</button></div>`;
   };
+  // Picture of one verse for the phone wallpaper (from the ayah menu or the button under the page).
+  const makePic = async (a, b) => {
+    b.disabled = true;
+    try {
+      const blob = await verseWallpaper({ text: s.ayas[a - 1], ref: `سورة ${s.name}، الآية ${arNum(a)}` });
+      if (!blob) return say(t('wallTooLong'));
+      const r = await saveWallpaper(blob, `salati-${sn}-${a}.png`);
+      if (r !== 'cancelled') say(t(r === 'downloaded' ? 'wallSaved' : 'wallShared'));
+    } catch { say(t('wallFailed')); } finally { b.disabled = false; }
+  };
   sb.addEventListener('click', e => {
     const d = e.target.closest('[data-do]')?.dataset.do, a = +sb.dataset.a; if (!d) return;
     if (d === 'close') return sheet.close();
     if (d === 'menu') return menu(a);
     if (d === 'tafsir') return tafsir(a);
+    if (d === 'pic') return makePic(a, e.target.closest('[data-do]')).then(() => sheet.close());
     if (d === 'pin') {
       const p = S.pinnedVerse, on = !(p && p.s === sn && p.a === a);
       S.pinnedVerse = on ? { s: sn, a, text: s.ayas[a - 1], name: s.name } : null;
@@ -278,16 +290,7 @@ export async function renderReader(el, sn = 1, an = 1, play = '') {
   sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });   // tap outside closes
   const selA = () => +(el.querySelector('.ayah.sel')?.dataset.a || an);
   const wall = el.querySelector('#wall');
-  if (wall) wall.onclick = async e => {
-    const b = e.currentTarget, a = selA();
-    b.disabled = true;
-    try {
-      const blob = await verseWallpaper({ text: s.ayas[a - 1], ref: `سورة ${s.name}، الآية ${arNum(a)}` });
-      if (!blob) return say(t('wallTooLong'));
-      const r = await saveWallpaper(blob, `salati-${sn}-${a}.png`);
-      if (r !== 'cancelled') say(t(r === 'downloaded' ? 'wallSaved' : 'wallShared'));
-    } catch { say(t('wallFailed')); } finally { b.disabled = false; }
-  };
+  if (wall) wall.onclick = e => makePic(selA(), e.currentTarget);
   if (an > 1) requestAnimationFrame(() => { const v = el.querySelector(`#a${an}`); v?.scrollIntoView({ block: 'center' }); v?.classList.add('sel'); });
   if (!S.lastRead || S.lastRead.s !== sn || an > 1) { S.lastRead = { s: sn, a: an, name: isAr() ? s.name : s.tname }; save(); }
   return player.stop;
