@@ -22,7 +22,7 @@ export async function renderSettings(el) {
       <div class="set-row"><span>${esc(t('language'))}</span>${seg('lang', S.lang, [['ar', 'العربية'], ['en', 'English']])}</div>
       <div class="set-row"><span>${esc(t('theme'))}</span>${seg('theme', S.theme, [['light', t('light')], ['dark', t('dark')], ['auto', t('auto')]])}</div>
       <div class="set-block"><span>${esc(t('background'))}</span>
-        <div class="swatches">${Object.entries(BACKGROUNDS).map(([k, b]) => `<button class="swatch" data-bg="${k}" style="--sw:${b.light};--sw-d:${b.dark}" aria-pressed="${S.bg === k}"><i></i><small>${esc(isAr() ? b.ar : b.en)}</small></button>`).join('')}</div></div>
+        <div class="swatches">${Object.entries(BACKGROUNDS).map(([k, b]) => `<button class="swatch" data-bg="${k}" style="--sw:${b.light};--sw-d:${b.dark}" aria-pressed="${S.bg === k}"><i></i><small>${esc((document.documentElement.dataset.theme === 'dark' && b.darkAr) ? (isAr() ? b.darkAr : b.darkEn) : (isAr() ? b.ar : b.en))}</small></button>`).join('')}</div></div>
       <div class="set-block"><span>${esc(t('textSize'))} · <b id="pct">${num(Math.round(S.scale * 100))}%</b></span>
         <div class="size-row"><button class="icon-btn txt" id="smaller" aria-label="A-">A−</button>
           <input type="range" id="scale" min="0.85" max="1.6" step="0.05" value="${S.scale}" aria-label="${esc(t('textSize'))}">

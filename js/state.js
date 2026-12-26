@@ -35,11 +35,11 @@ export const SOUNDS = ['makkah', 'madinah', 'adhan1', 'adhan2', 'adhan3'];
 
 export const BACKGROUNDS = {
   paper: { light: '#f3f3f1', dark: '#0e1613', ar: 'ورقي', en: 'Paper' },
-  mint:  { light: '#e4f1ea', dark: '#0b1c16', ar: 'نعناعي', en: 'Mint' },
-  sand:  { light: '#f5eedd', dark: '#19160f', ar: 'رملي', en: 'Sand' },
-  sky:   { light: '#e5eef5', dark: '#0c1620', ar: 'سماوي', en: 'Sky' },
-  rose:  { light: '#f6e8e8', dark: '#1c1214', ar: 'وردي', en: 'Rose' },
-  white: { light: '#ffffff', dark: '#000000', ar: 'أبيض', en: 'White' }
+  mint:  { light: '#e4f1ea', dark: '#0a2a1e', ar: 'نعناعي', en: 'Mint' },
+  sand:  { light: '#f5eedd', dark: '#2a2214', ar: 'رملي', en: 'Sand' },
+  sky:   { light: '#e5eef5', dark: '#0d2136', ar: 'سماوي', en: 'Sky' },
+  rose:  { light: '#f6e8e8', dark: '#2e161c', ar: 'وردي', en: 'Rose' },
+  white: { light: '#ffffff', dark: '#000000', ar: 'أبيض', en: 'White', darkAr: 'أسود', darkEn: 'Black' }   // dark mode can't be white, so it says what it shows
 };
 
 const T = {
