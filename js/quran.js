@@ -190,7 +190,6 @@ export async function renderReader(el, sn = 1, an = 1, play = '') {
     </article>
     <a class="btn ghost wide" href="#/waqf">${esc(t('waqf'))}</a>
     ${SIGN[sn] ? `<a class="btn ghost wide" href="${SIGN[sn]}" target="_blank" rel="noopener">${esc(t('signLang'))}</a>` : ''}
-    ${canSaveWallpaper() ? `<button class="btn ghost wide" id="wall">${esc(t('wallpaper'))}</button>` : ''}
     <nav class="reader-nav">
       ${sn > 1 ? `<a class="btn ghost" href="#/read/${sn - 1}/1">${esc(t('prevSura'))}</a>` : '<span></span>'}
       ${sn < 114 ? `<a class="btn" href="#/read/${sn + 1}/1">${esc(t('nextSura'))}</a>` : ''}
@@ -253,7 +252,7 @@ export async function renderReader(el, sn = 1, an = 1, play = '') {
       sb.innerHTML = `<h2>${esc(t('tafsir'))} · ${esc(ref(a))}</h2><div class="tf">${html}</div>
         <div class="tf-btns"><button class="btn ghost" data-do="menu">${esc(t('back'))}</button><button class="btn ghost" data-do="close">${esc(t('close'))}</button></div>`;
   };
-  // Picture of one verse for the phone wallpaper (from the ayah menu or the button under the page).
+  // Picture of one verse for the phone wallpaper (from the ayah menu).
   const makePic = async (a, b) => {
     b.disabled = true;
     try {
@@ -288,9 +287,6 @@ export async function renderReader(el, sn = 1, an = 1, play = '') {
   el.querySelector('.qflow').addEventListener('click', e => { const v = e.target.closest('.ayah'); if (v) open(v); });
   el.querySelector('.qflow').addEventListener('keydown', e => { const v = e.target.closest('.ayah'); if (v && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(v); } });
   sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });   // tap outside closes
-  const selA = () => +(el.querySelector('.ayah.sel')?.dataset.a || an);
-  const wall = el.querySelector('#wall');
-  if (wall) wall.onclick = e => makePic(selA(), e.currentTarget);
   if (an > 1) requestAnimationFrame(() => { const v = el.querySelector(`#a${an}`); v?.scrollIntoView({ block: 'center' }); v?.classList.add('sel'); });
   if (!S.lastRead || S.lastRead.s !== sn || an > 1) { S.lastRead = { s: sn, a: an, name: isAr() ? s.name : s.tname }; save(); }
   return player.stop;

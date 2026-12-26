@@ -137,7 +137,6 @@ const T = {
   bookmark: ['احفظ موضعي لأكمل من هنا', 'Save my place here'], unbookmark: ['أزل علامة الموضع', 'Remove my saved place'],
   bookmarkDone: ['حُفظ موضعك، تكمل من هنا', 'Place saved. You will continue from here'], bookmarkOff: ['أُزيلت علامة الموضع', 'Saved place removed'],
   picShort: ['صورة للخلفية', 'Picture for wallpaper'],
-  wallpaper: ['صورة الآية المحددة لخلفية الهاتف', 'Picture of the selected verse for your phone wallpaper'],
   wallShared: ['بعد «حفظ الصورة» اجعلها خلفية من إعدادات الهاتف', 'After “Save Image”, set it as wallpaper in your phone settings'],
   wallSaved: ['حُفظت الصورة، اجعلها خلفية من إعدادات الجهاز', 'Picture saved. Set it as wallpaper in your device settings'],
   wallTooLong: ['الآية طويلة جدًا لصورة واحدة', 'This verse is too long for one picture'],
