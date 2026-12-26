@@ -1,4 +1,4 @@
-// Verse wallpaper: draws one verse on a phone-size picture with the KFSH logo top right, then saves or shares it.
+// Verse wallpaper: draws one verse on a phone-size picture with the KFSH logo and app name at the top, then saves or shares it.
 import { plugin, native } from './state.js';
 
 const W = 1290, H = 2796;   // iPhone Pro Max size; Android phones crop the sides a little
@@ -26,7 +26,7 @@ function layout(ctx, text, maxW, maxH) {
 
 export async function verseWallpaper({ text, ref }) {
   const body = `﴿${text}﴾`;
-  await Promise.all([document.fonts.load('92px "Amiri Quran"', body), document.fonts.load('600 54px Bukra', ref)]);
+  await Promise.all([document.fonts.load('92px "Amiri Quran"', body), document.fonts.load('600 54px Bukra', ref), document.fonts.load('800 120px Bukra', 'صلاتي')]);
   const c = Object.assign(document.createElement('canvas'), { width: W, height: H });
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -41,6 +41,10 @@ export async function verseWallpaper({ text, ref }) {
   const lw = 520, lh = lw * logo.height / logo.width, pad = 26, x = W - 70 - lw - 2 * pad, y = 190;
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(x, y, lw + 2 * pad, lh + 2 * pad, 32); ctx.fill();
   ctx.drawImage(logo, x + pad, y + pad, lw, lh);
+  // app name beside the logo, so the home screen shows both
+  ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#f7f3e8'; ctx.font = '800 120px Bukra';
+  ctx.fillText('صلاتي', x - 50, y + pad + lh / 2);
 
   const fit = layout(ctx, body, W - 300, H - 1400);
   if (!fit) return null;
